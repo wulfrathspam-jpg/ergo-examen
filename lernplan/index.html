@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Kunti Lernplan">
+<meta name="theme-color" content="#174e80">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Kuntis Lernplan · Ergo-Examen 2027</title>
+<style>
+:root{
+  --navy:#174e80; --blue:#1f6fa8; --sky:#3db0e3; --sky-l:#e6f5fc; --grey:#9aa3ab; --ink:#1b2a3a;
+  --muted:#5f6f80; --bg:#f4f8fb; --card:#fff; --line:#dde7ef;
+  --green:#2e9e6a; --green-l:#e3f5ec; --red:#d4524a; --red-l:#fbe9e7; --gold:#f2b632; --gold-l:#fff5da;
+  --r:18px; --shadow:0 2px 10px rgba(23,78,128,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,Roboto,sans-serif;font-size:17px;line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+a{color:var(--blue)} a.btn{text-decoration:none}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px calc(110px + env(safe-area-inset-bottom))}
+
+/* header */
+header.top{background:linear-gradient(135deg,var(--navy),var(--blue) 60%,var(--sky));color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 64px;position:relative;overflow:hidden}
+header.top .wrap{padding-bottom:0}
+header.top svg.swoosh{position:absolute;right:-60px;top:-30px;width:380px;opacity:.22}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.02em}
+.brand .dot{width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.25)}
+.brand small{font-weight:500;opacity:.85}
+.hello{margin:18px 0 4px;font-size:30px;font-weight:800;line-height:1.15}
+.sub{opacity:.9}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:-44px;position:relative}
+.stat{background:var(--card);border-radius:var(--r);padding:14px 14px 12px;box-shadow:var(--shadow)}
+.stat .k{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.stat .v{font-size:26px;font-weight:800;color:var(--navy);margin-top:2px}
+.stat .v small{font-size:14px;font-weight:600;color:var(--muted)}
+.bar{height:8px;background:var(--sky-l);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sky),var(--blue));border-radius:99px;transition:width .6s}
+@media (max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.hello{font-size:25px}}
+
+/* day nav */
+.daynav{display:flex;align-items:center;gap:10px;margin:22px 0 12px}
+.daynav button.arrow{width:48px;height:48px;border-radius:14px;background:var(--card);box-shadow:var(--shadow);font-size:22px;color:var(--navy)}
+.daynav button.arrow:disabled{opacity:.3}
+.daynav .title{flex:1;text-align:center}
+.daynav .title .d{font-size:22px;font-weight:800;color:var(--navy)}
+.daynav .title .w{color:var(--muted);font-size:15px}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--sky-l);color:var(--blue);margin-left:6px;vertical-align:middle}
+.chip.today{background:var(--gold-l);color:#9a6b00}
+
+/* tabs */
+.tabs{display:flex;gap:8px;margin:6px 0 16px;overflow-x:auto}
+.tabs button{padding:10px 16px;border-radius:99px;background:var(--card);box-shadow:var(--shadow);font-weight:700;color:var(--muted);white-space:nowrap;min-height:44px}
+.tabs button.on{background:var(--navy);color:#fff}
+
+/* cards */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;margin-bottom:14px}
+.card h3{margin:0 0 4px;font-size:19px;color:var(--navy)}
+.muted{color:var(--muted)}
+.task{display:flex;gap:14px;align-items:flex-start}
+.check{flex:none;width:34px;height:34px;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;font-size:18px;color:#fff;transition:.2s;margin-top:2px}
+.task.done .check{background:var(--green);border-color:var(--green)}
+.task.done h3{text-decoration:line-through;color:var(--muted)}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.pill{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--sky-l);color:var(--blue)}
+.pill.xp{background:var(--gold-l);color:#9a6b00}
+.pill.ai{background:#eef0ff;color:#4a4fb5}
+.pill.mode-execute{background:#e3f5ec;color:#1f7a50}.pill.mode-focus{background:#fff1dc;color:#9a5a00}.pill.mode-think{background:#fbe9e7;color:#b2413a}
+.pill.who{background:#eef2f6;color:#3d4f63}
+.modebox{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.modebox>div{background:#fff;border-radius:12px;padding:10px 12px;box-shadow:var(--shadow)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:14px;font-weight:800;background:var(--navy);color:#fff;font-size:17px}
+.btn.sec{background:var(--sky-l);color:var(--navy)}
+.btn.green{background:var(--green)}
+.btn.block{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+/* free day */
+.free{text-align:center;padding:34px 18px}
+.free .big{font-size:58px}
+.free h2{color:var(--navy);margin:8px 0}
+
+/* step mode */
+.overlay{position:fixed;inset:0;background:rgba(15,35,60,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;z-index:50;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:860px;max-height:92vh;border-radius:26px 26px 0 0;padding:18px 20px calc(20px + env(safe-area-inset-bottom));overflow:auto;animation:up .25s ease-out}
+@media (min-width:700px){.overlay{align-items:center}.sheet{border-radius:26px;max-height:88vh}}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet .head{display:flex;align-items:center;gap:10px}
+.sheet .head h2{flex:1;margin:0;font-size:21px;color:var(--navy)}
+.x{width:44px;height:44px;border-radius:12px;background:var(--card);font-size:22px;color:var(--muted)}
+.dots{display:flex;gap:6px;margin:14px 0}
+.dots i{flex:1;height:6px;border-radius:99px;background:var(--line)}
+.dots i.on{background:var(--sky)}
+.dots i.done{background:var(--navy)}
+.stepn{font-size:13px;font-weight:800;color:var(--sky);text-transform:uppercase;letter-spacing:.08em}
+.steptext{font-size:20px;font-weight:700;margin:6px 0 10px}
+.prompt{background:#fff;border:2px dashed var(--sky);border-radius:14px;padding:14px;white-space:pre-wrap;font-size:16px;line-height:1.5;max-height:42vh;overflow:auto}
+.hint{background:var(--gold-l);border-radius:12px;padding:10px 12px;font-size:15px;margin-top:10px}
+
+/* question grid */
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px}
+.q{height:64px;border-radius:14px;background:var(--card);box-shadow:var(--shadow);font-size:20px;font-weight:800;color:var(--muted);position:relative}
+.q small{position:absolute;bottom:4px;left:0;right:0;font-size:11px;font-weight:700}
+.q.ok{background:var(--green-l);color:var(--green)}
+.q.bad{background:var(--red-l);color:var(--red)}
+.q.hl{outline:3px solid var(--sky)}
+.legend{display:flex;gap:14px;font-size:14px;color:var(--muted);margin:10px 0 0;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px;background:var(--card);border:1px solid var(--line)}
+.legend .l-ok::before{background:var(--green-l);border-color:var(--green)}
+.legend .l-bad::before{background:var(--red-l);border-color:var(--red)}
+
+/* badges */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.badge{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;text-align:center;opacity:.45;filter:grayscale(1)}
+.badge.got{opacity:1;filter:none}
+.badge .e{font-size:38px}
+.badge b{display:block;color:var(--navy);margin-top:4px}
+.badge small{color:var(--muted)}
+
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
+.cday{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:10px;text-align:left;min-height:84px}
+.cday .n{font-weight:800;color:var(--navy)}
+.cday .s{font-size:12px;color:var(--muted)}
+.cday.free{background:#eef6ee}
+.cday.done{background:var(--green-l)}
+.cday.today{outline:3px solid var(--gold)}
+.cday .st{font-size:20px;float:right}
+
+/* toast + confetti */
+.toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(140%);background:var(--navy);color:#fff;padding:12px 20px;border-radius:99px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.2);transition:.3s;z-index:90;white-space:nowrap;opacity:0}
+.toast.show{transform:translateX(-50%);opacity:1}
+canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
+.levelup{position:fixed;inset:0;display:none;place-items:center;z-index:85;background:rgba(15,35,60,.5)}
+.levelup.open{display:grid}
+.levelup .box{background:#fff;border-radius:26px;padding:30px;text-align:center;max-width:360px;animation:up .3s}
+.levelup .box .e{font-size:64px}
+footer.note{font-size:13px;color:var(--muted);text-align:center;margin-top:28px}
+.fab-list li{margin:6px 0}
+.small{font-size:14px}
+</style>
+</head>
+<body>
+<header class="top">
+  <svg class="swoosh" viewBox="0 0 200 120" fill="none"><path d="M10 100 C 60 20, 140 0, 195 40" stroke="#fff" stroke-width="16" stroke-linecap="round"/><circle cx="150" cy="22" r="14" fill="#fff"/></svg>
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span> Ergo-Examen 2027 <small>· Kuntis Lernplan</small></div>
+    <div class="hello" id="hello">Hola Kunti 👋</div>
+    <div class="sub" id="subline"></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><div class="k">Level</div><div class="v" id="lvl">1</div><div class="small muted" id="lvlname"></div><div class="bar"><i id="lvlbar"></i></div></div>
+    <div class="stat"><div class="k">Punkte (XP)</div><div class="v" id="xp">0</div><div class="small muted" id="xpnext"></div></div>
+    <div class="stat"><div class="k">Serie</div><div class="v" id="streak">0 <small>days</small></div><div class="small muted">freie Tage zählen mit</div></div>
+    <div class="stat"><div class="k">Behinderten­päd.</div><div class="v" id="bpcount">0<small>/23 ✓</small></div><div class="small muted" id="countdown"></div></div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button data-t="today" class="on">📅 Heute</button>
+    <button data-t="questions">🎯 23 Fragen</button>
+    <button data-t="calendar">🗓️ Alle Tage</button>
+    <button data-t="badges">🏆 Abzeichen</button>
+    <button data-t="help">💡 So geht's</button>
+  </div>
+
+  <section id="view"></section>
+
+  <footer class="note">Persönlicher Lernplan für Kunti – kein offizielles Angebot der Medi Schulen. Der Fortschritt wird nur auf diesem iPad gespeichert.</footer>
+</div>
+
+<div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+<div class="levelup" id="levelup"><div class="box"><div class="e" id="luE">🎉</div><h2 id="luT" style="color:var(--navy);margin:8px 0"></h2><p id="luS" class="muted"></p><button class="btn block" onclick="closeLU()">¡Vamos!</button></div></div>
+<div class="toast" id="toast"></div>
+<canvas id="confetti"></canvas>
+
+<script>
+/* ---------- content ---------- */
+const PROJECT_NAME = "Behindertenpädagogik Klausur";
+const PROJECT_INSTRUCTIONS = `Du bist meine Prüferin für die Klausur Behindertenpädagogik in meiner Ergotherapie-Ausbildung. Deine einzige Wissensquelle ist die hochgeladene Zusammenfassung, vor allem Teil A (Fragenkatalog mit Musterantworten, Fragen 1–23). Nutze kein eigenes Wissen.
+
+Wenn ich „Quiz: Fragen X–Y" schreibe:
+1. Stell mir die Fragen einzeln, ohne die Musterantwort zu zeigen. Warte auf meine Antwort.
+2. Bewerte meine Antwort NUR anhand der Musterantwort: (1) was stimmte, (2) was fehlte oder falsch war, (3) ein kurzer Merksatz.
+3. Korrigiere meine Fachbegriffe und meine Rechtschreibung.
+4. Am Ende: Liste der Fragen, die ich noch nicht sicher konnte.
+
+Wenn ich „Probeklausur: N Fragen" schreibe: Stell N zufällige Fragen nacheinander wie in einer echten Klausur, ohne Feedback dazwischen. Bewerte am Ende streng nach den Musterantworten mit 0–2 Punkten pro Frage, nenne die Gesamtpunktzahl und die Fragen, die ich wiederholen muss.
+
+Wenn ich ein Foto einer Skizze schicke: Vergleiche sie mit der Musterantwort und sag, was fehlt oder falsch beschriftet ist.
+
+Wenn dir in der Musterantwort etwas unklar oder falsch vorkommt, sag es, aber ändere nichts.
+Antworte auf Deutsch, kurz und klar. Kein Lob-Gerede, „richtig" reicht.`;
+
+const TEACHER_PROMPT = `Schreib mir eine kurze, freundliche Teams-Nachricht auf Deutsch an meine Lehrerinnen Jenny, Madeline und Georgia. Ich bereite mich auf das Ergotherapie-Examen vor und möchte wissen:
+1) Welche Themen kommen in Psychiatrie dran?
+2) Gilt für Pädagogik der Fragenkatalog, und welche Fragen sind relevant?
+Höflich, nicht zu formell, maximal 5 Sätze.`;
+
+/* Arbeitsweise pro Aufgabe: wie viel Kopf, wer macht es */
+const EFFORT = {
+  execute:{e:"⚡", n:"Einfach machen", d:"Nicht viel nachdenken – Schritte abarbeiten."},
+  focus:{e:"🎯", n:"Konzentration", d:"Ruhiger Ort, Handy auf lautlos, voll dabei sein."},
+  think:{e:"🧠", n:"Selbst nachdenken", d:"Aus dem Kopf arbeiten – erst denken, dann nachschauen."},
+};
+const WHO = {
+  self:{e:"🙋‍♀️", n:"Selbst machen", d:"Keine KI nötig."},
+  aiok:{e:"🤖", n:"KI darf es machen", d:"ChatGPT schreibt den Entwurf, du prüfst und schickst ihn ab."},
+  aicheck:{e:"🤖", n:"Du antwortest, KI prüft", d:"Die Antworten kommen von dir. ChatGPT stellt nur die Fragen und bewertet."},
+  aisetup:{e:"🛠️", n:"KI einrichten", d:"Du richtest ChatGPT einmal ein – danach hilft es dir jeden Tag."},
+};
+
+const S = {
+  openProject: {t:`Öffne die ChatGPT-App → Projekte → „${PROJECT_NAME}“ → neuen Chat im Projekt starten.`},
+  answer: {t:"Beantworte jede Frage laut oder schriftlich – ohne vorher in die Zusammenfassung zu schauen. Lies dann das Feedback von ChatGPT.", hint:"Laut sprechen trainiert die Prüfungssituation am besten."},
+  upload: (subj)=>({t:`Öffne Google Drive, erstelle einen Ordner „${subj}“ und lade dein ganzes Material für ${subj} hoch.`}),
+  send: (subj)=>({t:`Kopiere den Freigabe-Link des Ordners und schick ihn Fabian per WhatsApp („${subj}“).`, hint:"In Drive: ⋯ → Teilen → Link kopieren."}),
+};
+const uploadTask = (id, subj, min, extra) => ({id, title:`${subj} hochladen`, min, xp:20, kind:"upload", effort:"execute", who:"self",
+  ai:"Keine KI nötig", steps:[S.upload(subj), ...(extra||[]), S.send(subj)]});
+const quizTask = (id, from, to, extraSteps, extraTitle) => ({id, title:`Behindertenpädagogik · Fragen ${from}–${to}${extraTitle||""}`,
+  min: Math.max(20,(to-from+1)*9), xp: 15*(to-from+1), kind:"quiz", qs:range(from,to), effort:"focus", who:"aicheck",
+  ai:`ChatGPT-Projekt → „Quiz: Fragen ${from}–${to}“`,
+  steps:[S.openProject, {t:"Schick diese Nachricht:", copy:`Quiz: Fragen ${from}–${to}`}, S.answer, ...(extraSteps||[]), {t:"Markiere jede Frage: ✓ konnte ich · ✗ noch nicht.", mark:range(from,to)}]});
+function range(a,b){const r=[];for(let i=a;i<=b;i++)r.push(i);return r}
+const sketchStep = (n)=>({t:`Zeichne Frage ${n} aus dem Gedächtnis auf Papier, fotografiere es und schick das Foto im selben Chat mit:`, copy:`Hier ist meine Skizze zu Frage ${n}. Vergleiche sie mit der Musterantwort: Was fehlt, was ist falsch beschriftet?`});
+
+const DAYS = [
+ {d:"2026-12-18", where:"Santiago", free:true, freeText:"Heute war Planungstag. Der Plan steht – nichts zu tun. 🎉"},
+ {d:"2026-12-19", where:"Santiago", tasks:[
+   {id:"teachers", title:"Lehrerinnen nach Psychiatrie & Pädagogik fragen", min:15, xp:20, kind:"ai", effort:"execute", who:"aiok", ai:"Normaler ChatGPT-Chat (nicht das Projekt) schreibt die Nachricht",
+    steps:[{t:"Öffne ChatGPT (normaler Chat, kein Projekt) und schick:", copy:TEACHER_PROMPT},{t:"Lies den Entwurf, pass ihn an, wenn du willst, und schick ihn in Teams an Jenny, Madeline und Georgia."}]},
+   {id:"fa", title:"Fabian deine geprüfte Funktionelle Anatomie schicken", min:5, xp:10, kind:"upload", effort:"execute", who:"self", ai:"Keine KI nötig", steps:[{t:"Such deine komplett geprüfte Funktionelle-Anatomie-Datei auf deinem Computer und schick sie Fabian."}]},
+   {id:"anat", title:"Fabian das Anatomie-Dokument deiner Freundin schicken", min:5, xp:10, kind:"upload", effort:"execute", who:"self", ai:"Keine KI nötig", steps:[{t:"Schick Fabian das Anatomie-Dokument von deiner Mitschülerin."}]},
+   uploadTask("u-staats","Staats- und Gesetzeskunde",20),
+   uploadTask("u-gespr","Gesprächsführung",15),
+   uploadTask("u-psych","Psychologie",20,[{t:"Leg auch den Fragenkatalog dazu, den du letztes Mal fast fertig beantwortet hast."}]),
+ ], fabian:["Block 1 (~1 h): Grundlagen, Physiologie, MoFu 1, Neurologie I + II kürzen (Bilder bleiben); AKL Prüfungsfokus prüfen + kürzen; Anatomie mit Dokument der Freundin verbessern; Funktionelle Anatomie vergleichen + kürzen; neue Zusammenfassungen Staats- und Gesetzeskunde, Gesprächsführung, Psychologie; alles in Drive hochladen","Kunti die Behindertenpädagogik-Zusammenfassung als PDF schicken (für das ChatGPT-Projekt)"]},
+ {d:"2026-12-20", where:"Santiago", tasks:[
+   uploadTask("u-chir","Chirurgie",20), uploadTask("u-inn","Innere / Geriatrie",20), uploadTask("u-ortho","Orthopädie",20), uploadTask("u-arb","Grundlagen der Arbeitsmedizin",20)]},
+ {d:"2026-12-21", where:"Santiago", tasks:[
+   uploadTask("u-medsoz","Medizinsoziologie",40,[{t:"Hol dir zuerst den Fragenkatalog der anderen Lehrerin aus Teams und leg ihn auch in den Ordner."}]),
+   uploadTask("u-beruf","Berufskunde",20), uploadTask("u-mofu2","MoFu 2",20),
+   {id:"setup", title:"ChatGPT-Projekt einrichten (einmalig)", min:15, xp:40, kind:"setup", effort:"execute", who:"aisetup", ai:"Einmalig einrichten – danach reicht jeden Tag eine kurze Nachricht",
+    steps:[
+      {t:"Speichere die PDF-Zusammenfassung Behindertenpädagogik, die Fabian dir geschickt hat, auf dem iPad (Dateien-App)."},
+      {t:"In der ChatGPT-App: Projekte → „+“ (neues Projekt) → Name:", copy:PROJECT_NAME},
+      {t:"Im Projekt: Dateien hinzufügen → die PDF Behindertenpädagogik hochladen."},
+      {t:"Öffne ⋯ → Projekteinstellungen → Anweisungen und füge das ein:", copy:PROJECT_INSTRUCTIONS, hint:"Ab jetzt kennt ChatGPT die Regeln in jedem Chat dieses Projekts – es geht kein Kontext mehr verloren."},
+      {t:"Test: Starte einen Chat im Projekt und schick:", copy:"Quiz: Fragen 1–1", hint:"Wenn ChatGPT dir Frage 1 stellt, ohne die Antwort zu zeigen, funktioniert es. Du kannst den Test dann abbrechen."}
+    ]}]},
+ {d:"2026-12-22", where:"Santiago", tasks:[
+   uploadTask("u-geront","Gerontologie",20),
+   {id:"psychsoz", title:"Psychsozial-Fragenkatalog schicken", min:30, xp:20, kind:"upload", effort:"execute", who:"self", ai:"Keine KI nötig", steps:[{t:"Schick Fabian den Psychsozial-Fragenkatalog."},{t:"Schau in Teams nach Material, wie die Antworten aussehen sollen, und schick das auch."}]},
+   quizTask("q1",1,3)
+ ], fabian:["Block 2 (~1 h): neue Zusammenfassungen Chirurgie, Innere/Geriatrie, Orthopädie, Arbeitsmedizin, Medizinsoziologie, Berufskunde, MoFu 2, Gerontologie; Psychsozial eine Antwort pro Frage; alles in Drive hochladen"]},
+ {d:"2026-12-23", where:"Santiago", tasks:[quizTask("q2",4,8)]},
+ {d:"2026-12-24", where:"Santiago · Heiligabend 🎄", tasks:[quizTask("q3",9,11)]},
+ {d:"2026-12-25", where:"Fahrt in den Süden", free:true, freeText:"Reisetag. Genieß die Fahrt in den Süden! 🚗"},
+ {d:"2026-12-26", where:"Süden", tasks:[{...quizTask("q4",12,14,[sketchStep(14)]," + Skizze 14"), effort:"think"}]},
+ {d:"2026-12-27", where:"Süden", free:true, freeText:"Freier Tag. Raus in die Natur! 🌲"},
+ {d:"2026-12-28", where:"Süden", tasks:[{...quizTask("q5",15,18,[sketchStep(18)]," + Skizze 18"), effort:"think"}]},
+ {d:"2026-12-29", where:"Süden", tasks:[quizTask("q6",19,21)]},
+ {d:"2026-12-30", where:"Süden", free:true, freeText:"Freier Tag. Letzter Tag im Süden – genieß ihn. 🏞️"},
+ {d:"2026-12-31", where:"Rückfahrt · Silvester 🎆", free:true, freeText:"¡Feliz Año Nuevo! Heute ist nichts zu tun."},
+ {d:"2027-01-01", where:"Santiago", tasks:[
+   {...quizTask("q7",22,23,[{t:"Schreib deine Antwort zu Fall Emil komplett aus und schick dann:", copy:"Bewerte meine Fallbearbeitung zu Fall Emil wie eine Prüferin mit 0–10 Punkten und Begründung, nur anhand der Musterantwort."}]," (Fall Emil)"), min:45, effort:"think"}]},
+ {d:"2027-01-02", where:"Fahrt an den Strand", free:true, freeText:"Bald ist Strandzeit. 🏖️"},
+ {d:"2027-01-03", where:"Strand", tasks:[
+   {id:"r2", title:"Runde 2 · deine ✗-Fragen", min:45, xp:60, kind:"quiz", effort:"focus", who:"aicheck", ai:"ChatGPT-Projekt → Quiz nur mit deinen ✗-Fragen",
+    steps:[S.openProject,{t:"Schick diese Nachricht (automatisch mit deinen ✗-Fragen ausgefüllt):", copyWeak:true},S.answer,{t:"Aktualisiere deine Markierungen: ✓ konnte ich · ✗ noch nicht.", markWeak:true}]}]},
+ {d:"2027-01-04", where:"Strand", free:true, freeText:"Freier Tag. 🌊"},
+ {d:"2027-01-05", where:"Strand", tasks:[
+   {id:"sketches", title:"Alle Skizzen-Fragen aus dem Gedächtnis (14, 15–17, 18)", min:45, xp:60, kind:"quiz", effort:"think", who:"aicheck", qs:[14,15,16,17,18], ai:"Foto deiner Skizzen → ChatGPT-Projekt",
+    steps:[{t:"Zeichne auf Papier, aus dem Gedächtnis: Hurrelmann-Modell (14), Krisenspirale mit allen 8 Phasen und 3 Stadien (15–17), Integration vs. Inklusion (18)."},S.openProject,{t:"Schick Fotos aller Skizzen mit:", copy:"Hier sind meine Skizzen aus dem Gedächtnis zu den Fragen 14–18. Vergleiche jede mit der Musterantwort: Was fehlt, was ist falsch?"},{t:"Markiere jede Frage:", mark:[14,15,16,17,18]}]}]},
+ {d:"2027-01-06", where:"Strand", tasks:[
+   {id:"mock1", title:"Probeklausur 1 · 6 zufällige Fragen", min:45, xp:80, kind:"mock", effort:"think", who:"aicheck", ai:"ChatGPT-Projekt → „Probeklausur: 6 Fragen“",
+    steps:[S.openProject,{t:"Schick:", copy:"Probeklausur: 6 Fragen"},{t:"Antworte wie in der echten Klausur – nicht nachschauen!"},{t:"Trag deine Punkte ein (von 12):", score:12, scoreKey:"mock1"},{t:"Markiere die Fragen, die ChatGPT gestellt hat:", mark:range(1,23), optional:true}]}]},
+ {d:"2027-01-07", where:"Rückfahrt nach Santiago", free:true, freeText:"Reisetag. Ausruhen. 🚌"},
+ {d:"2027-01-08", where:"Santiago", tasks:[
+   {id:"mock2", title:"Probeklausur 2 · 6 andere Fragen + Fall Emil", min:45, xp:80, kind:"mock", effort:"think", who:"aicheck", ai:"ChatGPT-Projekt → „Probeklausur“",
+    steps:[S.openProject,{t:"Schick:", copy:"Probeklausur: 6 Fragen. Nimm andere Fragen als beim letzten Mal und auf jeden Fall Fall Emil (Frage 23)."},{t:"Antworte wie in der echten Klausur – nicht nachschauen!"},{t:"Trag deine Punkte ein (von 12):", score:12, scoreKey:"mock2"},{t:"Markiere die Fragen, die ChatGPT gestellt hat:", mark:range(1,23), optional:true}]},
+   {id:"weakreview", title:"Alles, was noch ✗ ist, durchgehen", min:15, xp:20, kind:"quiz", effort:"focus", who:"self", ai:"Nur lesen – oder im Projekt abfragen lassen", steps:[{t:"Öffne den Reiter 🎯 23 Fragen und lies für jede rote Frage die Musterantwort in deiner Zusammenfassung.", hint:"Optional: Schick im Projekt „Quiz: Fragen …“ mit deinen roten Nummern."}]}]},
+ {d:"2027-01-09", where:"Flug nach Deutschland ✈️", free:true, freeText:"Flugtag. Optional: deine roten Fragen noch mal durchlesen. ¡Buen viaje!"},
+ {d:"2027-01-11", where:"Deutschland · ab 11. Januar", germany:true, tasks:[
+   {id:"fullmock", title:"Große Probeklausur · alle 23 Fragen (vor dem 18.)", min:90, xp:150, kind:"mock", effort:"think", who:"aicheck", ai:"ChatGPT-Projekt → „Probeklausur: 23 Fragen“",
+    steps:[S.openProject,{t:"Schick:", copy:"Probeklausur: 23 Fragen"},{t:"Beantworte alles wie in der Klausur."},{t:"Trag deine Punkte ein (von 46):", score:46, scoreKey:"full"},{t:"Markiere jede Frage:", mark:range(1,23)}]},
+   {id:"neurobv", title:"Deine Neuro-BV-Änderungen hochladen", min:30, xp:20, kind:"upload", effort:"focus", who:"self", ai:"Keine KI nötig", steps:[{t:"Prüf deine eigenen Änderungen in der Neuro-BV-Zusammenfassung."},{t:"Lad die bearbeitete Version in Drive hoch und schick Fabian den Link."}]},
+   {id:"checks", title:"Zusammenfassungen mit deinen Unterlagen abgleichen", min:0, xp:100, kind:"check", effort:"think", who:"self", ai:"Selbst prüfen – KI höchstens als Hilfe",
+    steps:[{t:"Reihenfolge: Staats- und Gesetzeskunde → MoFu 1 → Grundlagen → Physiologie → Neurologie → AKL → Anatomie → Funktionelle Anatomie → die neuen."},{t:"Vergleiche selbst mit deinen Originalunterlagen und markiere Fehler für Fabian. Lass ChatGPT nicht entscheiden, was richtig ist – es kennt deinen Unterricht nicht."},{t:"Optionale Hilfe für einen Abschnitt:", copy:"Hier ist ein Abschnitt meiner Zusammenfassung und der passende Abschnitt aus dem Skript. Liste nur Stellen, wo sie sich widersprechen oder wo etwas fehlt."}]}]},
+];
+const EXAM_DATE = new Date("2027-01-18T08:00:00");
+
+const BADGES = [
+ {id:"first", e:"🌱", n:"Erster Schritt", s:"Erste Aufgabe erledigt", test:st=>Object.keys(st.done).length>=1},
+ {id:"uploads", e:"📤", n:"Upload-Queen", s:"Alle Uploads erledigt", test:st=>allIds(t=>t.kind==="upload"&&t.id!=="neurobv").every(id=>st.done[id])},
+ {id:"setup", e:"🤖", n:"KI-Partnerin", s:"ChatGPT-Projekt eingerichtet", test:st=>!!st.done.setup},
+ {id:"round1", e:"🔁", n:"Runde 1", s:"Alle 23 Fragen probiert", test:st=>range(1,23).every(q=>st.q[q])},
+ {id:"half", e:"⭐", n:"Halbzeit", s:"12 Fragen ✓", test:st=>countOk(st)>=12},
+ {id:"krise", e:"🌀", n:"Krisenspirale", s:"Fragen 15–17 ✓", test:st=>[15,16,17].every(q=>st.q[q]==="ok")},
+ {id:"artist", e:"🎨", n:"Skizzen-Künstlerin", s:"Alle Skizzen-Fragen gemacht", test:st=>!!st.done.sketches},
+ {id:"mock1", e:"📝", n:"Probeklausur 1", s:"Erste Probeklausur", test:st=>!!st.done.mock1},
+ {id:"mock2", e:"🎓", n:"Probeklausur 2", s:"Zweite Probeklausur", test:st=>!!st.done.mock2},
+ {id:"streak5", e:"🔥", n:"Läuft!", s:"5 Tage in Serie", test:st=>calcStreak(st)>=5},
+ {id:"all23", e:"🏆", n:"Bereit!", s:"Alle 23 Fragen ✓", test:st=>countOk(st)>=23},
+ {id:"plan", e:"🗓️", n:"Plan geschafft", s:"Alle Ferientage erledigt", test:st=>DAYS.filter(d=>!d.germany&&!d.free).every(d=>dayDone(d,st))},
+];
+const LEVELS = [[0,"Praktikantin"],[100,"Azubi"],[250,"Fleißige Biene"],[450,"Fachfrau"],[700,"Examens-Profi"],[1000,"Ergo-Legende"]];
+
+/* ---------- state ---------- */
+const KEY="kunti-lernplan-v1";
+let st = load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.done)return {q:{},scores:{},badges:{},level:0,...s}}catch(e){} return {done:{},q:{},scores:{},badges:{},level:0}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function allIds(f){return DAYS.flatMap(d=>(d.tasks||[]).filter(f).map(t=>t.id))}
+function countOk(s){return range(1,23).filter(q=>s.q[q]==="ok").length}
+function xpTotal(s){let x=0;DAYS.forEach(d=>(d.tasks||[]).forEach(t=>{if(s.done[t.id])x+=t.xp}));x+=countOk(s)*5;return x}
+function dayDone(d,s){return d.free||(d.tasks||[]).every(t=>s.done[t.id])}
+function levelOf(x){let i=0;LEVELS.forEach((l,k)=>{if(x>=l[0])i=k});return i}
+function todayStr(){const n=new Date();return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0")}
+function todayIndex(){const t=todayStr();let idx=DAYS.findIndex(d=>d.d===t);if(idx>=0)return idx;if(t<DAYS[0].d)return 0;return DAYS.length-1}
+function calcStreak(s){const ti=todayIndex();let n=0;for(let i=ti;i>=0;i--){const d=DAYS[i];if(d.germany)continue;if(dayDone(d,s)){if(!d.free)n++}else{if(i===ti)continue;break}}return n}
+function weakList(){return range(1,23).filter(q=>st.q[q]==="bad")}
+function fmtDate(iso){const d=new Date(iso+"T12:00:00");return d.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})}
+function shortDate(iso){const d=new Date(iso+"T12:00:00");return d.toLocaleDateString("de-DE",{weekday:"short",day:"numeric",month:"short"})}
+function modePills(t){const e=EFFORT[t.effort],w=WHO[t.who];return `<span class="pill mode-${t.effort}">${e.e} ${e.n}</span><span class="pill who">${w.e} ${w.n}</span>`}
+
+/* ---------- render ---------- */
+let cur = todayIndex(), tab="today";
+function renderStats(){
+  const x=xpTotal(st), li=levelOf(x), next=LEVELS[li+1];
+  $("#lvl").textContent=li+1; $("#lvlname").textContent=LEVELS[li][1];
+  $("#xp").textContent=x;
+  $("#xpnext").textContent=next?`noch ${next[0]-x} bis ${next[1]}`:"höchstes Level 👑";
+  $("#lvlbar").style.width=next?((x-LEVELS[li][0])/(next[0]-LEVELS[li][0])*100)+"%":"100%";
+  $("#streak").innerHTML=calcStreak(st)+" <small>Tage</small>";
+  $("#bpcount").innerHTML=countOk(st)+"<small>/23 ✓</small>";
+  const days=Math.ceil((EXAM_DATE-new Date())/864e5);
+  $("#countdown").textContent=days>0?`Klausur frühestens in ${days} Tagen`:"Klausurwoche!";
+  const d=DAYS[todayIndex()];
+  const left=(d.tasks||[]).filter(t=>!st.done[t.id]).length;
+  $("#subline").textContent = d.free? "Heute ist ein freier Tag. Genieß ihn!" : left? `Heute ${left} Aufgabe${left>1?"n":""} · ca. ${dayMin(d)} Min.` : "Alles erledigt für heute. ¡Bacán! ✨";
+  if(li>st.level){st.level=li;save();showLU("🆙",`Level ${li+1}: ${LEVELS[li][1]}`,"Du bist aufgestiegen. Weiter so!")}
+  checkBadges();
+}
+function dayMin(d){return (d.tasks||[]).reduce((a,t)=>a+(st.done[t.id]?0:t.min),0)}
+function render(){
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
+  renderStats();
+  const v=$("#view");
+  if(tab==="today") v.innerHTML=dayHTML(cur);
+  if(tab==="questions") v.innerHTML=questionsHTML();
+  if(tab==="calendar") v.innerHTML=calHTML();
+  if(tab==="badges") v.innerHTML=badgesHTML();
+  if(tab==="help") v.innerHTML=helpHTML();
+}
+function dayHTML(i){
+  const d=DAYS[i], isToday=i===todayIndex();
+  let h=`<div class="daynav"><button class="arrow" onclick="go(-1)" ${i===0?"disabled":""}>‹</button>
+  <div class="title"><div class="d">${d.germany?"Zurück in Deutschland":fmtDate(d.d)}${isToday?'<span class="chip today">heute</span>':""}</div><div class="w">📍 ${d.where}${d.free?"":` · ⏱ ${(d.tasks||[]).reduce((a,t)=>a+t.min,0)||"flexibel"} Min.`}</div></div>
+  <button class="arrow" onclick="go(1)" ${i===DAYS.length-1?"disabled":""}>›</button></div>`;
+  if(d.free){h+=`<div class="card free"><div class="big">${["🌴","☀️","🧉","🌊","🏔️","💤"][i%6]}</div><h2>Freier Tag</h2><p class="muted">${d.freeText}</p><p class="small muted">Deine Serie bleibt erhalten. 🔥</p></div>`;}
+  else{
+    d.tasks.forEach(t=>{const dn=!!st.done[t.id];
+      h+=`<div class="card"><div class="task ${dn?"done":""}"><button class="check" onclick="toggleDone('${t.id}')" aria-label="erledigt">${dn?"✓":""}</button>
+      <div style="flex:1"><h3>${t.title}</h3><div class="meta">${modePills(t)}</div><div class="meta"><span class="pill">⏱ ${t.min||"flexibel"}${t.min?" Min.":""}</span><span class="pill xp">+${t.xp} XP</span><span class="pill ai">💬 ${t.ai}</span></div>
+      <div class="row"><button class="btn ${dn?"sec":""}" onclick="openTask('${t.id}')">${dn?"Nochmal öffnen":"▶ Schritt für Schritt starten"}</button></div></div></div></div>`});
+    if(d.tasks.every(t=>st.done[t.id])) h+=`<div class="card" style="text-align:center"><div style="font-size:44px">🎉</div><h3>Tag geschafft!</h3><p class="muted">Jetzt: entspannen. Mañana más.</p></div>`;
+  }
+  if(d.fabian) h+=`<details class="card"><summary class="muted"><b>Fabians Teil heute</b></summary><ul class="fab-list small">${d.fabian.map(f=>`<li>${f}</li>`).join("")}</ul></details>`;
+  if(!isToday) h+=`<div style="text-align:center"><button class="btn sec" onclick="cur=todayIndex();render()">Zurück zu heute</button></div>`;
+  return h;
+}
+function questionsHTML(){
+  let h=`<div class="card"><h3>Behindertenpädagogik · Fragenkatalog</h3><p class="muted small">Tippe auf eine Nummer: nicht probiert → ✓ → ✗. Jedes ✓ = +5 XP. Deine ✗-Fragen kommen automatisch in Runde 2.</p><div class="qgrid">`;
+  range(1,23).forEach(q=>{const s=st.q[q];h+=`<button class="q ${s==="ok"?"ok":s==="bad"?"bad":""}" onclick="cycleQ(${q})">${q}<small>${s==="ok"?"✓":s==="bad"?"✗":""}</small></button>`});
+  h+=`</div><div class="legend"><span>nicht probiert</span><span class="l-ok">konnte ich</span><span class="l-bad">noch nicht</span></div></div>`;
+  const w=weakList();
+  h+=`<div class="card"><h3>Deine ✗-Fragen</h3>${w.length?`<p>${w.join(", ")}</p><button class="btn" onclick="copyText('Quiz: Fragen ${w.join(", ")}. Das sind meine schwachen Fragen, sei strenger.')">📋 Quiz-Nachricht dafür kopieren</button>`:'<p class="muted">Gerade keine. 💪</p>'}</div>`;
+  const sc=st.scores;
+  if(Object.keys(sc).length) h+=`<div class="card"><h3>Probeklausur-Ergebnisse</h3><p>${sc.mock1!=null?`Probeklausur 1: <b>${sc.mock1}/12</b><br>`:""}${sc.mock2!=null?`Probeklausur 2: <b>${sc.mock2}/12</b><br>`:""}${sc.full!=null?`Große Probeklausur: <b>${sc.full}/46</b>`:""}</p></div>`;
+  return h;
+}
+function calHTML(){
+  const ti=todayIndex();
+  return `<div class="cal">${DAYS.map((d,i)=>`<button class="cday ${d.free?"free":""} ${!d.free&&dayDone(d,st)?"done":""} ${i===ti?"today":""}" onclick="cur=${i};tab='today';render();scrollTo(0,0)">
+  <span class="st">${d.free?"🌴":dayDone(d,st)?"✅":i<ti?"⏳":""}</span><div class="n">${d.germany?"ab 11. Jan.":shortDate(d.d)}</div><div class="s">${d.where}</div><div class="s">${d.free?"frei":(d.tasks.filter(t=>st.done[t.id]).length+"/"+d.tasks.length+" erledigt")}</div></button>`).join("")}</div>`;
+}
+function badgesHTML(){return `<div class="badges">${BADGES.map(b=>`<div class="badge ${st.badges[b.id]?"got":""}"><div class="e">${b.e}</div><b>${b.n}</b><small>${b.s}</small></div>`).join("")}</div>`}
+function helpHTML(){return `<div class="card"><h3>So funktioniert's</h3><ol>
+<li>Öffne die App jeden Tag (über das Symbol auf dem Home-Bildschirm).</li>
+<li>Tippe auf <b>▶ Schritt für Schritt starten</b> und folge den Schritten. Die Kopieren-Knöpfe legen die richtige ChatGPT-Nachricht in die Zwischenablage.</li>
+<li>Ist eine Aufgabe fertig, hakt sie sich ab: Du bekommst XP, hältst deine Serie und schaltest Abzeichen frei.</li>
+<li>Freie Tage sind wirklich frei – deine Serie bleibt erhalten.</li></ol></div>
+<div class="card"><h3>Was die Zeichen bedeuten</h3>
+<p><b>Wie viel Kopf?</b></p><ul>${Object.values(EFFORT).map(x=>`<li>${x.e} <b>${x.n}</b> – ${x.d}</li>`).join("")}</ul>
+<p><b>Wer macht es?</b></p><ul>${Object.values(WHO).map(x=>`<li>${x.e} <b>${x.n}</b> – ${x.d}</li>`).join("")}</ul></div>
+<div class="card"><h3>Warum ein ChatGPT-Projekt?</h3><p>Alle Behindertenpädagogik-Chats liegen in einem Projekt, zusammen mit deiner Zusammenfassung und den Prüferinnen-Regeln. So musst du nie wieder Kontext einfügen – eine kurze Nachricht wie <i>„Quiz: Fragen 4–8“</i> reicht. Einmal einrichten am <b>21. Dezember</b> (steht im Plan).</p>
+<p class="muted small">ChatGPT bewertet nur anhand deiner Zusammenfassung. Wenn darin etwas falsch aussieht, sagt ChatGPT es dir – aber maßgeblich sind deine Unterlagen und deine Lehrerin.</p>
+<div class="row"><button class="btn sec" onclick="copyText(PROJECT_INSTRUCTIONS)">📋 Projekt-Anweisungen nochmal kopieren</button></div></div>
+<div class="card"><h3>Zum Home-Bildschirm hinzufügen (iPad)</h3><ol><li>Öffne diese Seite in Safari.</li><li>Tippe auf Teilen → <b>Zum Home-Bildschirm</b>.</li><li>Öffne die App immer über dieses Symbol – dort ist dein Fortschritt gespeichert.</li></ol><p class="muted small">Funktioniert auch offline, wenn du sie einmal mit Internet geöffnet hast.</p></div>
+<div class="card"><h3>Zurücksetzen</h3><p class="muted small">Nur, wenn du wirklich von vorne anfangen willst.</p><button class="btn sec" onclick="if(confirm('Wirklich den ganzen Fortschritt löschen?')){st={done:{},q:{},scores:{},badges:{},level:0};save();render()}">Fortschritt zurücksetzen</button></div>`}
+
+/* ---------- step mode ---------- */
+let stepTask=null, stepI=0;
+function findTask(id){for(const d of DAYS)for(const t of (d.tasks||[]))if(t.id===id)return t}
+function openTask(id){stepTask=findTask(id);stepTask._weak=null;stepI=0;renderStep();$("#overlay").classList.add("open")}
+function closeTask(){$("#overlay").classList.remove("open");stepTask=null;render()}
+function renderStep(){
+  const t=stepTask, steps=t.steps, s=steps[stepI], last=stepI===steps.length-1;
+  const e=EFFORT[t.effort], w=WHO[t.who];
+  let h=`<div class="head"><h2>${t.title}</h2><button class="x" onclick="closeTask()">✕</button></div>`;
+  if(stepI===0) h+=`<div class="modebox"><div><b>${e.e} ${e.n}</b><br><span class="small">${e.d}</span></div><div><b>${w.e} ${w.n}</b><br><span class="small">${w.d}</span></div></div>`;
+  h+=`<div class="dots">${steps.map((_,k)=>`<i class="${k<stepI?"done":k===stepI?"on":""}"></i>`).join("")}</div>
+  <div class="stepn">Schritt ${stepI+1} von ${steps.length}</div><div class="steptext">${s.t}</div>`;
+  if(s.copy) h+=`<div class="prompt">${esc(s.copy)}</div><div class="row"><button class="btn" onclick="copyText(stepTask.steps[stepI].copy)">📋 Kopieren</button><a class="btn sec" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT öffnen ↗</a></div>`;
+  if(s.copyWeak){const wl=weakList();const msg=stepTask._msg=wl.length?`Quiz: Fragen ${wl.join(", ")}. Das sind die Fragen, die ich in Runde 1 nicht sicher konnte. Sei strenger.`:"Probeklausur: 5 Fragen";
+    h+=`${wl.length?"":`<p class="hint">Keine ✗-Fragen – super! Mach stattdessen eine kurze Probeklausur.</p>`}<div class="prompt">${esc(msg)}</div><div class="row"><button class="btn" onclick="copyText(stepTask._msg)">📋 Kopieren</button><a class="btn sec" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT öffnen ↗</a></div>`}
+  const marks = s.mark || (s.markWeak ? (stepTask._weak || (stepTask._weak=weakList())) : null);
+  if(marks){ if(!marks.length) h+=`<p class="muted">Nichts zu markieren.</p>`;
+    else{h+=`${s.optional?'<p class="muted small">Optional – nur die Fragen, die du bekommen hast.</p>':""}<div class="qgrid">${marks.map(q=>{const v=st.q[q];return `<button class="q ${v==="ok"?"ok":v==="bad"?"bad":""}" onclick="cycleQ(${q},true)">${q}<small>${v==="ok"?"✓":v==="bad"?"✗":"tippen"}</small></button>`}).join("")}</div>
+    <p class="muted small">Tippen: ✓ → ✗ → leer</p>`}}
+  if(s.score){const v=st.scores[s.scoreKey]??"";h+=`<div class="row"><input type="number" inputmode="numeric" min="0" max="${s.score}" value="${v}" id="scoreIn" style="font:inherit;font-size:24px;width:120px;padding:10px;border-radius:12px;border:2px solid var(--line)"> <span style="align-self:center;font-size:20px">/ ${s.score}</span></div>`}
+  if(s.hint) h+=`<div class="hint">💡 ${s.hint}</div>`;
+  h+=`<div class="row" style="margin-top:22px">${stepI>0?`<button class="btn sec" onclick="stepI--;renderStep()">‹ Zurück</button>`:""}
+  <button class="btn ${last?"green":""}" style="flex:1" onclick="nextStep()">${last?"✓ Fertig – +"+t.xp+" XP holen":"Weiter ›"}</button></div>`;
+  $("#sheet").innerHTML=h;
+}
+function nextStep(){
+  const s=stepTask.steps[stepI];
+  if(s.score){const v=$("#scoreIn").value;if(v!==""){st.scores[s.scoreKey]=Math.max(0,Math.min(s.score,+v));save()}}
+  if(stepI<stepTask.steps.length-1){stepI++;renderStep();$("#sheet").scrollTop=0;return}
+  const id=stepTask.id, was=!!st.done[id];
+  st.done[id]=Date.now();save();closeTask();
+  if(!was) celebrate();
+}
+function toggleDone(id){if(st.done[id]){delete st.done[id];save();render()}else{st.done[id]=Date.now();save();render();celebrate()}}
+function cycleQ(q,inStep){const v=st.q[q];st.q[q]=!v?"ok":v==="ok"?"bad":undefined;if(!st.q[q])delete st.q[q];save();if(inStep)renderStep();else render();renderStats()}
+
+/* ---------- fx ---------- */
+function celebrate(){const d=DAYS[cur];const full=d&&!d.free&&dayDone(d,st);confetti(full?220:90);toast(full?"Tag geschafft! 🎉":"+XP! Gut gemacht ✨")}
+function checkBadges(){for(const b of BADGES){if(!st.badges[b.id]&&b.test(st)){st.badges[b.id]=Date.now();save();showLU(b.e,`Abzeichen: ${b.n}`,b.s);break}}}
+function showLU(e,t,s){$("#luE").textContent=e;$("#luT").textContent=t;$("#luS").textContent=s;$("#levelup").classList.add("open");confetti(160)}
+function closeLU(){$("#levelup").classList.remove("open");renderStats()}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1800)}
+async function copyText(txt){try{await navigator.clipboard.writeText(txt);toast("Kopiert 📋 – jetzt in ChatGPT einfügen")}catch(e){const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand("copy");toast("Kopiert 📋")}catch(_){toast("Kopieren ging nicht – Text bitte markieren")}ta.remove()}}
+function confetti(n){const c=$("#confetti"),x=c.getContext("2d");c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio;x.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  const cols=["#3db0e3","#174e80","#f2b632","#2e9e6a","#9aa3ab","#d4524a"];const P=[];for(let i=0;i<n;i++)P.push({x:innerWidth/2+(Math.random()-.5)*200,y:innerHeight*.45,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*6+4,c:cols[i%cols.length],a:Math.random()*6,va:(Math.random()-.5)*.3});
+  let f=0;(function tick(){x.clearRect(0,0,innerWidth,innerHeight);P.forEach(p=>{p.vy+=.4;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++f<110)requestAnimationFrame(tick);else x.clearRect(0,0,innerWidth,innerHeight)})()}
+function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+function $(s){return document.querySelector(s)}
+function go(k){cur=Math.max(0,Math.min(DAYS.length-1,cur+k));render()}
+/* ---------- init ---------- */
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+$("#overlay").addEventListener("click",e=>{if(e.target.id==="overlay")closeTask()});
+const h=new Date().getHours();$("#hello").textContent=(h<12?"Buenos días":h<19?"Hola":"Buenas noches")+", Kunti 👋";
+render();
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
