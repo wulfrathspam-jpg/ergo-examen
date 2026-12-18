@@ -401,7 +401,8 @@ function calHTML(){
   <span class="st">${d.free?"🌴":dayDone(d,st)?"✅":i<ti?"⏳":""}</span><div class="n">${d.germany?"ab 11. Jan.":shortDate(d.d)}</div><div class="s">${d.where}</div><div class="s">${d.free?"frei":(d.tasks.filter(t=>st.done[t.id]).length+"/"+d.tasks.length+" erledigt")}</div></button>`).join("")}</div>`;
 }
 function badgesHTML(){return `<div class="badges">${BADGES.map(b=>`<div class="badge ${st.badges[b.id]?"got":""}"><div class="e">${b.e}</div><b>${b.n}</b><small>${b.s}</small></div>`).join("")}</div>`}
-function helpHTML(){return `<div class="card"><h3>So funktioniert's</h3><ol>
+function helpHTML(){return `<div class="card"><h3>Tutorial</h3><p class="muted small">Alles, was die App kann, in 1 Minute.</p><button class="btn" onclick="openTut()">▶ Tutorial nochmal ansehen</button></div>
+<div class="card"><h3>So funktioniert's</h3><ol>
 <li>Öffne die App jeden Tag (über das Symbol auf dem Home-Bildschirm).</li>
 <li>Tippe auf <b>▶ Schritt für Schritt starten</b> und folge den Schritten. Die Kopieren-Knöpfe legen die richtige ChatGPT-Nachricht in die Zwischenablage.</li>
 <li>Ist eine Aufgabe fertig, hakt sie sich ab: Du bekommst XP, hältst deine Serie und schaltest Abzeichen frei.</li>
@@ -414,7 +415,7 @@ function helpHTML(){return `<div class="card"><h3>So funktioniert's</h3><ol>
 <p class="muted small">ChatGPT bewertet nur anhand deiner Zusammenfassung. Wenn darin etwas falsch aussieht, sagt ChatGPT es dir – aber maßgeblich sind deine Unterlagen und deine Lehrerin.</p>
 <div class="row"><button class="btn sec" onclick="copyText(PROJECT_INSTRUCTIONS)">📋 Projekt-Anweisungen nochmal kopieren</button></div></div>
 <div class="card"><h3>Zum Home-Bildschirm hinzufügen (iPad)</h3><ol><li>Öffne diese Seite in Safari.</li><li>Tippe auf Teilen → <b>Zum Home-Bildschirm</b>.</li><li>Öffne die App immer über dieses Symbol – dort ist dein Fortschritt gespeichert.</li></ol><p class="muted small">Funktioniert auch offline, wenn du sie einmal mit Internet geöffnet hast.</p></div>
-<div class="card"><h3>Zurücksetzen</h3><p class="muted small">Nur, wenn du wirklich von vorne anfangen willst.</p><button class="btn sec" onclick="if(confirm('Wirklich den ganzen Fortschritt löschen?')){st={done:{},q:{},scores:{},badges:{},level:0};save();render()}">Fortschritt zurücksetzen</button></div>`}
+<div class="card"><h3>Zurücksetzen</h3><p class="muted small">Nur, wenn du wirklich von vorne anfangen willst.</p><button class="btn sec" onclick="if(confirm('Wirklich den ganzen Fortschritt löschen?')){st={done:{},q:{},scores:{},badges:{},level:0,onboarded:Date.now()};save();render()}">Fortschritt zurücksetzen</button></div>`}
 
 /* ---------- step mode ---------- */
 let stepTask=null, stepI=0;
@@ -465,11 +466,36 @@ function confetti(n){const c=$("#confetti"),x=c.getContext("2d");c.width=innerWi
 function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
 function $(s){return document.querySelector(s)}
 function go(k){cur=Math.max(0,Math.min(DAYS.length-1,cur+k));render()}
+
+/* ---------- tutorial ---------- */
+const TUT=[
+ {e:"👋",t:"¡Hola Kunti! Willkommen in deinem Lernplan",b:"Diese App sagt dir jeden Tag genau, was du tun sollst – du musst nicht mehr nachdenken, <i>was</i> dran ist. Nur noch <i>machen</i>. Das Tutorial dauert 1 Minute."},
+ {e:"📅",t:"Der Reiter „Heute“",b:"Hier stehen deine Aufgaben für heute, mit Zeit und Punkten. Mit <b>‹ ›</b> blätterst du durch die Tage. Freie Tage sind wirklich frei – genieß sie! 🌴"},
+ {e:"▶️",t:"Schritt für Schritt",b:"Tippe bei einer Aufgabe auf <b>▶ Schritt für Schritt starten</b>. Die App führt dich durch jeden Schritt. Bei ChatGPT-Schritten gibt es einen <b>📋 Kopieren</b>-Knopf: tippen, ChatGPT öffnen, einfügen, senden. Fertig."},
+ {e:"🏷️",t:"Die Zeichen bei jeder Aufgabe",b:`<b>Wie viel Kopf?</b><br>⚡ Einfach machen · 🎯 Konzentration · 🧠 Selbst nachdenken<br><br><b>Wer macht es?</b><br>🙋‍♀️ Selbst machen · 🤖 KI darf es machen · 🤖 Du antwortest, KI prüft`},
+ {e:"🤖",t:"Dein ChatGPT-Projekt",b:"Am <b>21. Dezember</b> richtest du einmal ein ChatGPT-Projekt ein, mit deiner Zusammenfassung und den Prüferinnen-Regeln. Danach reicht eine kurze Nachricht wie <i>„Quiz: Fragen 4–8“</i> – ChatGPT fragt dich ab und bewertet dich nur nach deiner Zusammenfassung."},
+ {e:"⭐",t:"Infografiken",b:"Du lernst visuell – deshalb gibt es bei jedem Quiz einen optionalen Schritt <i>„Infografik: Frage X“</i>. Wichtig: <b>immer kurz prüfen</b>, bevor du damit lernst – Rechtschreibung, nichts Erfundenes, nichts Fehlendes."},
+ {e:"🎯",t:"Die 23 Fragen",b:"Nach jedem Quiz markierst du: <b>✓</b> konnte ich · <b>✗</b> noch nicht. Im Reiter „23 Fragen“ siehst du alles auf einen Blick. Deine ✗-Fragen kommen automatisch in Runde 2."},
+ {e:"🏆",t:"Punkte, Level & Abzeichen",b:"Jede Aufgabe bringt XP, jedes ✓ +5 XP. Du steigst auf von <b>Praktikantin</b> bis <b>Ergo-Legende</b>, sammelst Abzeichen und baust eine Serie 🔥 auf. Freie Tage unterbrechen die Serie nicht."},
+ {e:"📲",t:"Zum Home-Bildschirm",b:"In Safari: <b>Teilen → Zum Home-Bildschirm</b>. Öffne die App immer über dieses Symbol – dort ist dein Fortschritt gespeichert. Sie funktioniert dann auch offline im Süden und am Strand. 🏖️"},
+ {e:"🚀",t:"¡Vamos!",b:"Das war's. Das Tutorial findest du jederzeit wieder unter <b>💡 So geht's</b>. Viel Erfolg – du schaffst das! 💙"},
+];
+let tutI=0;
+function openTut(){tutI=0;renderTut();$("#overlay").classList.add("open");$("#overlay").dataset.mode="tut"}
+function renderTut(){const x=TUT[tutI],last=tutI===TUT.length-1;
+ $("#sheet").innerHTML=`<div class="head"><h2>Tutorial</h2><button class="x" onclick="endTut()">✕</button></div>
+ <div class="dots">${TUT.map((_,k)=>`<i class="${k<tutI?"done":k===tutI?"on":""}"></i>`).join("")}</div>
+ <div style="text-align:center;padding:10px 6px 4px"><div style="font-size:64px">${x.e}</div><div class="steptext">${x.t}</div><p style="font-size:18px">${x.b}</p></div>
+ <div class="row" style="margin-top:18px">${tutI>0?`<button class="btn sec" onclick="tutI--;renderTut()">‹ Zurück</button>`:`<button class="btn sec" onclick="endTut()">Überspringen</button>`}
+ <button class="btn ${last?"green":""}" style="flex:1" onclick="${last?"endTut()":"tutI++;renderTut()"}">${last?"Los geht's! 🚀":"Weiter ›"}</button></div>`}
+function endTut(){$("#overlay").classList.remove("open");delete $("#overlay").dataset.mode;if(!st.onboarded){st.onboarded=Date.now();save();confetti(140);toast("Tutorial geschafft ✨")}render()}
+
 /* ---------- init ---------- */
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
-$("#overlay").addEventListener("click",e=>{if(e.target.id==="overlay")closeTask()});
+$("#overlay").addEventListener("click",e=>{if(e.target.id==="overlay"){if($("#overlay").dataset.mode==="tut")endTut();else closeTask()}});
 const h=new Date().getHours();$("#hello").textContent=(h<12?"Buenos días":h<19?"Hola":"Buenas noches")+", Kunti 👋";
 render();
+if(!st.onboarded) setTimeout(openTut,400);
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
