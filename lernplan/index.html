@@ -199,6 +199,8 @@ Wenn ich „Probeklausur: N Fragen" schreibe: Stell N zufällige Fragen nacheina
 
 Wenn ich ein Foto einer Skizze schicke: Vergleiche sie mit der Musterantwort und sag, was fehlt oder falsch beschriftet ist.
 
+Wenn ich „Infografik: Frage X" schreibe: Erstelle eine übersichtliche Infografik NUR mit Inhalten aus der Musterantwort zu Frage X. Schreib alle deutschen Fachbegriffe exakt so wie in der Musterantwort. Wenig Text, klare Struktur (z. B. Zeitstrahl, Kreislauf, Stufen, Tabelle). Erfinde nichts dazu. Liste danach alle Begriffe auf, die in der Grafik stehen, damit ich sie prüfen kann.
+
 Wenn dir in der Musterantwort etwas unklar oder falsch vorkommt, sag es, aber ändere nichts.
 Antworte auf Deutsch, kurz und klar. Kein Lob-Gerede, „richtig" reicht.`;
 
@@ -231,7 +233,9 @@ const uploadTask = (id, subj, min, extra) => ({id, title:`${subj} hochladen`, mi
 const quizTask = (id, from, to, extraSteps, extraTitle) => ({id, title:`Behindertenpädagogik · Fragen ${from}–${to}${extraTitle||""}`,
   min: Math.max(20,(to-from+1)*9), xp: 15*(to-from+1), kind:"quiz", qs:range(from,to), effort:"focus", who:"aicheck",
   ai:`ChatGPT-Projekt → „Quiz: Fragen ${from}–${to}“`,
-  steps:[S.openProject, {t:"Schick diese Nachricht:", copy:`Quiz: Fragen ${from}–${to}`}, S.answer, ...(extraSteps||[]), {t:"Markiere jede Frage: ✓ konnte ich · ✗ noch nicht.", mark:range(from,to)}]});
+  steps:[S.openProject, {t:"Schick diese Nachricht:", copy:`Quiz: Fragen ${from}–${to}`}, S.answer, ...(extraSteps||[]), {t:"Markiere jede Frage: ✓ konnte ich · ✗ noch nicht.", mark:range(from,to)}, infoStep(from,to), S.infoCheck]});
+const infoStep=(from,to)=>({t:`⭐ Optional: Lass dir eine Infografik machen – am besten für eine Frage, die du mit ✗ markiert hast (Fragen ${from}–${to}). Ersetze das X durch die Nummer:`, copy:"Infografik: Frage X", hint:"Besonders gut für Abläufe, Stufen und Vergleiche (z. B. Krisenspirale, Präventionsarten, Erziehungsstile, Integration/Inklusion, pränatale Diagnostik)."});
+S.infoCheck={t:"⭐ Infografik prüfen (2 Min.), bevor du damit lernst: Vergleiche die Begriffsliste von ChatGPT mit der Musterantwort in deiner Zusammenfassung.", hint:"Falsch geschriebener Begriff, etwas, das nicht in der Musterantwort steht, oder ein fehlender Punkt? Dann schreib: „Korrigiere: …“ – oder lass die Grafik weg. Eine falsche Grafik bleibt im Kopf hängen! Gute Grafiken: Screenshot machen und in ein Album „Behindertenpädagogik“ legen."};
 function range(a,b){const r=[];for(let i=a;i<=b;i++)r.push(i);return r}
 const sketchStep = (n)=>({t:`Zeichne Frage ${n} aus dem Gedächtnis auf Papier, fotografiere es und schick das Foto im selben Chat mit:`, copy:`Hier ist meine Skizze zu Frage ${n}. Vergleiche sie mit der Musterantwort: Was fehlt, was ist falsch beschriftet?`});
 
@@ -405,6 +409,7 @@ function helpHTML(){return `<div class="card"><h3>So funktioniert's</h3><ol>
 <div class="card"><h3>Was die Zeichen bedeuten</h3>
 <p><b>Wie viel Kopf?</b></p><ul>${Object.values(EFFORT).map(x=>`<li>${x.e} <b>${x.n}</b> – ${x.d}</li>`).join("")}</ul>
 <p><b>Wer macht es?</b></p><ul>${Object.values(WHO).map(x=>`<li>${x.e} <b>${x.n}</b> – ${x.d}</li>`).join("")}</ul></div>
+<div class="card"><h3>⭐ Infografiken</h3><p>Du lernst visuell – also nutz Infografiken! Im Projekt reicht: <i>„Infografik: Frage 15“</i>. ChatGPT darf dafür nur die Musterantwort verwenden und listet danach alle Begriffe auf.</p><p><b>Immer prüfen, bevor du damit lernst:</b> Rechtschreibung der Fachbegriffe, nichts Erfundenes, nichts Fehlendes. Bild-KIs schreiben Text in Grafiken manchmal falsch – dann lieber weglassen oder „Korrigiere: …“ schreiben.</p><p class="muted small">Gute Grafiken als Screenshot in ein Fotoalbum „Behindertenpädagogik“ legen – perfekt zum Wiederholen am Strand.</p></div>
 <div class="card"><h3>Warum ein ChatGPT-Projekt?</h3><p>Alle Behindertenpädagogik-Chats liegen in einem Projekt, zusammen mit deiner Zusammenfassung und den Prüferinnen-Regeln. So musst du nie wieder Kontext einfügen – eine kurze Nachricht wie <i>„Quiz: Fragen 4–8“</i> reicht. Einmal einrichten am <b>21. Dezember</b> (steht im Plan).</p>
 <p class="muted small">ChatGPT bewertet nur anhand deiner Zusammenfassung. Wenn darin etwas falsch aussieht, sagt ChatGPT es dir – aber maßgeblich sind deine Unterlagen und deine Lehrerin.</p>
 <div class="row"><button class="btn sec" onclick="copyText(PROJECT_INSTRUCTIONS)">📋 Projekt-Anweisungen nochmal kopieren</button></div></div>
