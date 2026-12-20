@@ -250,9 +250,11 @@ const DAYS = [
  ], fabian:["Claude sortiert alle Dateien in „Geteilt/Ergo sortiert“ (erledigt)","Kunti die Behindertenpädagogik-Zusammenfassung als PDF schicken (für das ChatGPT-Projekt)"]},
  {d:"2026-12-20", where:"Santiago", tasks:[
    {id:"kontrolle", title:"Kontrollliste der Sortierung prüfen", min:30, xp:40, kind:"upload", effort:"focus", who:"self", ai:"Keine KI nötig",
-    steps:[{t:"Öffne auf dem Laptop: Geteilt → „Ergo sortiert“ → „Kontrollliste – bitte prüfen.xlsx“."},{t:"Reiter „Bitte prüfen“: Setz bei jeder Zeile ✓ passt oder ✗ falsch. Bei ✗ trag das richtige Fach ein.", hint:"Die meisten Zeilen gehen schnell – nur kurz auf den Dateinamen schauen."},{t:"Reiter „Weitere Fächer“: Ist einer dieser Kurse doch prüfungsrelevant? Dann „ja“ eintragen."},{t:"Speichern und Fabian Bescheid sagen."}]},
-   {id:"fehlt", title:"Fehlt etwas? Fragenkataloge kurz prüfen", min:15, xp:20, kind:"upload", effort:"execute", who:"self", ai:"Keine KI nötig",
-    steps:[{t:"Schau in „Ergo sortiert“, ob diese Dateien da sind: Medizinsoziologie-Fragenkatalog der anderen Lehrerin, Psychologie-Fragenkatalog mit deinen Antworten, Psychsozial-Fragenkatalog."},{t:"Fehlt etwas? Hol es aus Teams oder von deinem Computer und leg es in den passenden Fach-Ordner."}]},
+    steps:[{t:"Öffne auf dem Laptop: Geteilt → „Ergo sortiert“ → „Kontrollliste – bitte prüfen.xlsx“."},{t:"Reiter „Bitte prüfen“: Setz bei jeder Zeile ✓ passt oder ✗ falsch. Bei ✗ trag das richtige Fach ein.", hint:"Die meisten Zeilen gehen schnell – nur kurz auf den Dateinamen schauen."},{t:"Reiter „Weitere Fächer“: Ist einer dieser Kurse doch prüfungsrelevant? Dann „ja“ eintragen."},{t:"Reiter „Fragenkataloge“: Fehlt bei einem Fach ein Katalog, den du hast? Notier ihn für Fabian."},{t:"Speichern und Fabian Bescheid sagen."}]},
+   {id:"team44", title:"Fragenkataloge aus Team 44 (Vorjahr) herunterladen", min:30, xp:30, kind:"upload", effort:"execute", who:"self", ai:"Keine KI nötig",
+    steps:[{t:"Öffne in Teams das Team von Kurs 44 → Kanal „General“ → Reiter „Dateien“."},{t:"Alles anhaken und herunterladen – du musst nichts heraussuchen. Claude holt die Fragenkataloge und Klausuren automatisch heraus.", hint:"Wenn der Download wieder sehr groß wird: einfach laufen lassen."},{t:"Die ZIP auf dem Laptop in Geteilt → neuer Ordner „Team 44“ legen (ruhig entpacken) und Fabian Bescheid sagen."}]},
+   {id:"scanpsy", title:"Psychsozial-Fragenkatalog (Papier) scannen", min:10, xp:20, kind:"upload", effort:"execute", who:"self", ai:"Keine KI nötig",
+    steps:[{t:"iPhone: Notizen-App → neue Notiz → Kamera-Symbol → „Dokumente scannen“. Alle Seiten scannen."},{t:"Als PDF teilen und in Geteilt → „Ergo sortiert“ → „P6 – Psychosoziale BV“ → „1 Fragenkatalog & Prüfungsfragen“ speichern (oder Fabian schicken)."}]},
  ], fabian:["Kuntis Korrekturen aus der Kontrollliste übernehmen lassen","„Ergo sortiert“ in Google Drive hochladen","Block 1 (~1 h): Kürzen von Grundlagen, Physiologie, MoFu 1, Neurologie I + II (Bilder bleiben); AKL Prüfungsfokus + kürzen; Anatomie mit Dokument der Freundin; Funktionelle Anatomie vergleichen + kürzen; neue Zusammenfassungen Staats- und Gesetzeskunde, Gesprächsführung, Psychologie"]},
  {d:"2026-12-21", where:"Santiago", tasks:[
    {id:"setup", title:"ChatGPT-Projekt einrichten (einmalig)", min:15, xp:40, kind:"setup", effort:"execute", who:"aisetup", ai:"Einmalig einrichten – danach reicht jeden Tag eine kurze Nachricht",
@@ -303,7 +305,7 @@ const EXAM_DATE = new Date("2027-01-18T08:00:00");
 
 const BADGES = [
  {id:"first", e:"🌱", n:"Erster Schritt", s:"Erste Aufgabe erledigt", test:st=>Object.keys(st.done).length>=1},
- {id:"uploads", e:"📤", n:"Ordnungs-Queen", s:"Dateien geladen, sortiert und geprüft", test:st=>["teamsdl","kontrolle","fehlt"].every(id=>st.done[id])},
+ {id:"uploads", e:"📤", n:"Ordnungs-Queen", s:"Dateien geladen, sortiert und geprüft", test:st=>["teamsdl","kontrolle","team44","scanpsy"].every(id=>st.done[id])},
  {id:"setup", e:"🤖", n:"KI-Partnerin", s:"ChatGPT-Projekt eingerichtet", test:st=>!!st.done.setup},
  {id:"round1", e:"🔁", n:"Runde 1", s:"Alle 23 Fragen probiert", test:st=>range(1,23).every(q=>st.q[q])},
  {id:"half", e:"⭐", n:"Halbzeit", s:"12 Fragen ✓", test:st=>countOk(st)>=12},
