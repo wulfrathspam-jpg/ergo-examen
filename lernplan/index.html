@@ -242,19 +242,19 @@ const sketchStep = (n)=>({t:`Zeichne Frage ${n} aus dem Gedächtnis auf Papier, 
 const DAYS = [
  {d:"2026-12-18", where:"Santiago", free:true, freeText:"Heute war Planungstag. Der Plan steht – nichts zu tun. 🎉"},
  {d:"2026-12-19", where:"Santiago", tasks:[
+   {id:"teamsdl", title:"Alle Dateien aus Teams herunterladen", min:30, xp:40, kind:"upload", effort:"execute", who:"self", ai:"Keine KI nötig", steps:[{t:"Lade in Teams alle Dateien herunter und leg sie mit deinen eigenen Dateien in den Ordner „Geteilt“ auf dem Laptop. Claude sortiert danach alles automatisch nach Fächern."}]},
    {id:"teachers", title:"Lehrerinnen nach Psychiatrie & Pädagogik fragen", min:15, xp:20, kind:"ai", effort:"execute", who:"aiok", ai:"Normaler ChatGPT-Chat (nicht das Projekt) schreibt die Nachricht",
     steps:[{t:"Öffne ChatGPT (normaler Chat, kein Projekt) und schick:", copy:TEACHER_PROMPT},{t:"Lies den Entwurf, pass ihn an, wenn du willst, und schick ihn in Teams an Jenny, Madeline und Georgia."}]},
-   {id:"fa", title:"Fabian deine geprüfte Funktionelle Anatomie schicken", min:5, xp:10, kind:"upload", effort:"execute", who:"self", ai:"Keine KI nötig", steps:[{t:"Such deine komplett geprüfte Funktionelle-Anatomie-Datei auf deinem Computer und schick sie Fabian."}]},
+   {id:"fa", title:"Fabian deine geprüfte Funktionelle Anatomie schicken", min:5, xp:10, kind:"upload", effort:"execute", who:"self", ai:"Keine KI nötig", steps:[{t:"Such deine komplett geprüfte Funktionelle-Anatomie-Datei und schick sie Fabian."}]},
    {id:"anat", title:"Fabian das Anatomie-Dokument deiner Freundin schicken", min:5, xp:10, kind:"upload", effort:"execute", who:"self", ai:"Keine KI nötig", steps:[{t:"Schick Fabian das Anatomie-Dokument von deiner Mitschülerin."}]},
-   uploadTask("u-staats","Staats- und Gesetzeskunde",20),
-   uploadTask("u-gespr","Gesprächsführung",15),
-   uploadTask("u-psych","Psychologie",20,[{t:"Leg auch den Fragenkatalog dazu, den du letztes Mal fast fertig beantwortet hast."}]),
- ], fabian:["Block 1 (~1 h): Grundlagen, Physiologie, MoFu 1, Neurologie I + II kürzen (Bilder bleiben); AKL Prüfungsfokus prüfen + kürzen; Anatomie mit Dokument der Freundin verbessern; Funktionelle Anatomie vergleichen + kürzen; neue Zusammenfassungen Staats- und Gesetzeskunde, Gesprächsführung, Psychologie; alles in Drive hochladen","Kunti die Behindertenpädagogik-Zusammenfassung als PDF schicken (für das ChatGPT-Projekt)"]},
+ ], fabian:["Claude sortiert alle Dateien in „Geteilt/Ergo sortiert“ (erledigt)","Kunti die Behindertenpädagogik-Zusammenfassung als PDF schicken (für das ChatGPT-Projekt)"]},
  {d:"2026-12-20", where:"Santiago", tasks:[
-   uploadTask("u-chir","Chirurgie",20), uploadTask("u-inn","Innere / Geriatrie",20), uploadTask("u-ortho","Orthopädie",20), uploadTask("u-arb","Grundlagen der Arbeitsmedizin",20)]},
+   {id:"kontrolle", title:"Kontrollliste der Sortierung prüfen", min:30, xp:40, kind:"upload", effort:"focus", who:"self", ai:"Keine KI nötig",
+    steps:[{t:"Öffne auf dem Laptop: Geteilt → „Ergo sortiert“ → „Kontrollliste – bitte prüfen.xlsx“."},{t:"Reiter „Bitte prüfen“: Setz bei jeder Zeile ✓ passt oder ✗ falsch. Bei ✗ trag das richtige Fach ein.", hint:"Die meisten Zeilen gehen schnell – nur kurz auf den Dateinamen schauen."},{t:"Reiter „Weitere Fächer“: Ist einer dieser Kurse doch prüfungsrelevant? Dann „ja“ eintragen."},{t:"Speichern und Fabian Bescheid sagen."}]},
+   {id:"fehlt", title:"Fehlt etwas? Fragenkataloge kurz prüfen", min:15, xp:20, kind:"upload", effort:"execute", who:"self", ai:"Keine KI nötig",
+    steps:[{t:"Schau in „Ergo sortiert“, ob diese Dateien da sind: Medizinsoziologie-Fragenkatalog der anderen Lehrerin, Psychologie-Fragenkatalog mit deinen Antworten, Psychsozial-Fragenkatalog."},{t:"Fehlt etwas? Hol es aus Teams oder von deinem Computer und leg es in den passenden Fach-Ordner."}]},
+ ], fabian:["Kuntis Korrekturen aus der Kontrollliste übernehmen lassen","„Ergo sortiert“ in Google Drive hochladen","Block 1 (~1 h): Kürzen von Grundlagen, Physiologie, MoFu 1, Neurologie I + II (Bilder bleiben); AKL Prüfungsfokus + kürzen; Anatomie mit Dokument der Freundin; Funktionelle Anatomie vergleichen + kürzen; neue Zusammenfassungen Staats- und Gesetzeskunde, Gesprächsführung, Psychologie"]},
  {d:"2026-12-21", where:"Santiago", tasks:[
-   uploadTask("u-medsoz","Medizinsoziologie",40,[{t:"Hol dir zuerst den Fragenkatalog der anderen Lehrerin aus Teams und leg ihn auch in den Ordner."}]),
-   uploadTask("u-beruf","Berufskunde",20), uploadTask("u-mofu2","MoFu 2",20),
    {id:"setup", title:"ChatGPT-Projekt einrichten (einmalig)", min:15, xp:40, kind:"setup", effort:"execute", who:"aisetup", ai:"Einmalig einrichten – danach reicht jeden Tag eine kurze Nachricht",
     steps:[
       {t:"Speichere die PDF-Zusammenfassung Behindertenpädagogik, die Fabian dir geschickt hat, auf dem iPad (Dateien-App)."},
@@ -262,12 +262,8 @@ const DAYS = [
       {t:"Im Projekt: Dateien hinzufügen → die PDF Behindertenpädagogik hochladen."},
       {t:"Öffne ⋯ → Projekteinstellungen → Anweisungen und füge das ein:", copy:PROJECT_INSTRUCTIONS, hint:"Ab jetzt kennt ChatGPT die Regeln in jedem Chat dieses Projekts – es geht kein Kontext mehr verloren."},
       {t:"Test: Starte einen Chat im Projekt und schick:", copy:"Quiz: Fragen 1–1", hint:"Wenn ChatGPT dir Frage 1 stellt, ohne die Antwort zu zeigen, funktioniert es. Du kannst den Test dann abbrechen."}
-    ]}]},
- {d:"2026-12-22", where:"Santiago", tasks:[
-   uploadTask("u-geront","Gerontologie",20),
-   {id:"psychsoz", title:"Psychsozial-Fragenkatalog schicken", min:30, xp:20, kind:"upload", effort:"execute", who:"self", ai:"Keine KI nötig", steps:[{t:"Schick Fabian den Psychsozial-Fragenkatalog."},{t:"Schau in Teams nach Material, wie die Antworten aussehen sollen, und schick das auch."}]},
-   quizTask("q1",1,3)
- ], fabian:["Block 2 (~1 h): neue Zusammenfassungen Chirurgie, Innere/Geriatrie, Orthopädie, Arbeitsmedizin, Medizinsoziologie, Berufskunde, MoFu 2, Gerontologie; Psychsozial eine Antwort pro Frage; alles in Drive hochladen"]},
+    ]}], fabian:["Block 2 (~1 h): neue Zusammenfassungen Chirurgie, Innere/Geriatrie, Orthopädie, Arbeitsmedizin, Medizinsoziologie, Berufskunde, MoFu 2, Gerontologie; Psychsozial eine Antwort pro Frage"]},
+ {d:"2026-12-22", where:"Santiago", tasks:[quizTask("q1",1,3)]},
  {d:"2026-12-23", where:"Santiago", tasks:[quizTask("q2",4,8)]},
  {d:"2026-12-24", where:"Santiago · Heiligabend 🎄", tasks:[quizTask("q3",9,11)]},
  {d:"2026-12-25", where:"Fahrt in den Süden", free:true, freeText:"Reisetag. Genieß die Fahrt in den Süden! 🚗"},
@@ -307,7 +303,7 @@ const EXAM_DATE = new Date("2027-01-18T08:00:00");
 
 const BADGES = [
  {id:"first", e:"🌱", n:"Erster Schritt", s:"Erste Aufgabe erledigt", test:st=>Object.keys(st.done).length>=1},
- {id:"uploads", e:"📤", n:"Upload-Queen", s:"Alle Uploads erledigt", test:st=>allIds(t=>t.kind==="upload"&&t.id!=="neurobv").every(id=>st.done[id])},
+ {id:"uploads", e:"📤", n:"Ordnungs-Queen", s:"Dateien geladen, sortiert und geprüft", test:st=>["teamsdl","kontrolle","fehlt"].every(id=>st.done[id])},
  {id:"setup", e:"🤖", n:"KI-Partnerin", s:"ChatGPT-Projekt eingerichtet", test:st=>!!st.done.setup},
  {id:"round1", e:"🔁", n:"Runde 1", s:"Alle 23 Fragen probiert", test:st=>range(1,23).every(q=>st.q[q])},
  {id:"half", e:"⭐", n:"Halbzeit", s:"12 Fragen ✓", test:st=>countOk(st)>=12},
