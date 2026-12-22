@@ -163,12 +163,12 @@ footer.note{font-size:13px;color:var(--muted);text-align:center;margin-top:28px}
     <div class="stat"><div class="k">Level</div><div class="v" id="lvl">1</div><div class="small muted" id="lvlname"></div><div class="bar"><i id="lvlbar"></i></div></div>
     <div class="stat"><div class="k">Punkte (XP)</div><div class="v" id="xp">0</div><div class="small muted" id="xpnext"></div></div>
     <div class="stat"><div class="k">Serie</div><div class="v" id="streak">0 <small>days</small></div><div class="small muted">freie Tage zählen mit</div></div>
-    <div class="stat"><div class="k">Behinderten­päd.</div><div class="v" id="bpcount">0<small>/23 ✓</small></div><div class="small muted" id="countdown"></div></div>
+    <div class="stat"><div class="k">Behinderten­päd.</div><div class="v" id="bpcount">0<small>/24 ✓</small></div><div class="small muted" id="countdown"></div></div>
   </div>
 
   <div class="tabs" id="tabs">
     <button data-t="today" class="on">📅 Heute</button>
-    <button data-t="questions">🎯 23 Fragen</button>
+    <button data-t="questions">🎯 24 Fragen</button>
     <button data-t="calendar">🗓️ Alle Tage</button>
     <button data-t="badges">🏆 Abzeichen</button>
     <button data-t="help">💡 So geht's</button>
@@ -187,7 +187,7 @@ footer.note{font-size:13px;color:var(--muted);text-align:center;margin-top:28px}
 <script>
 /* ---------- content ---------- */
 const PROJECT_NAME = "Behindertenpädagogik Klausur";
-const PROJECT_INSTRUCTIONS = `Du bist meine Prüferin für die Klausur Behindertenpädagogik in meiner Ergotherapie-Ausbildung. Deine einzige Wissensquelle ist die hochgeladene Zusammenfassung, vor allem Teil A (Fragenkatalog mit Musterantworten, Fragen 1–23). Nutze kein eigenes Wissen.
+const PROJECT_INSTRUCTIONS = `Du bist meine Prüferin für die Klausur Behindertenpädagogik in meiner Ergotherapie-Ausbildung. Deine einzige Wissensquelle ist die hochgeladene Zusammenfassung, vor allem Teil A (Fragenkatalog mit Musterantworten, Fragen 1–24). Nutze kein eigenes Wissen.
 
 Wenn ich „Quiz: Fragen X–Y" schreibe:
 1. Stell mir die Fragen einzeln, ohne die Musterantwort zu zeigen. Warte auf meine Antwort.
@@ -195,7 +195,9 @@ Wenn ich „Quiz: Fragen X–Y" schreibe:
 3. Korrigiere meine Fachbegriffe und meine Rechtschreibung.
 4. Am Ende: Liste der Fragen, die ich noch nicht sicher konnte.
 
-Wenn ich „Probeklausur: N Fragen" schreibe: Stell N zufällige Fragen nacheinander wie in einer echten Klausur, ohne Feedback dazwischen. Bewerte am Ende streng nach den Musterantworten mit 0–2 Punkten pro Frage, nenne die Gesamtpunktzahl und die Fragen, die ich wiederholen muss.
+Wenn ich „Quiz: Einrichtungen" schreibe: Stell mir nacheinander 5 Fragen zu Kapitel 8 (Frühförderung, Elementarförderung, Schule/SBBZ, Werkstatt, Wohnen) und bewerte sie genauso, nur anhand von Kapitel 8.
+
+Wenn ich „Probeklausur: N Fragen" schreibe: Nimm mindestens die Hälfte aus den ★-Themen (Fragen 1, 3, 4, 6, 12, 14, 15–17, 18, 24) und lass Frage 23 weg, außer ich verlange sie. Stell die N Fragen nacheinander wie in einer echten Klausur, ohne Feedback dazwischen. Bewerte am Ende streng nach den Musterantworten mit 0–2 Punkten pro Frage, nenne die Gesamtpunktzahl und die Fragen, die ich wiederholen muss.
 
 Wenn ich ein Foto einer Skizze schicke: Vergleiche sie mit der Musterantwort und sag, was fehlt oder falsch beschriftet ist.
 
@@ -230,11 +232,13 @@ const S = {
 };
 const uploadTask = (id, subj, min, extra) => ({id, title:`${subj} hochladen`, min, xp:20, kind:"upload", effort:"execute", who:"self",
   ai:"Keine KI nötig", steps:[S.upload(subj), ...(extra||[]), S.send(subj)]});
-const quizTask = (id, from, to, extraSteps, extraTitle) => ({id, title:`Behindertenpädagogik · Fragen ${from}–${to}${extraTitle||""}`,
-  min: Math.max(20,(to-from+1)*9), xp: 15*(to-from+1), kind:"quiz", qs:range(from,to), effort:"focus", who:"aicheck",
-  ai:`ChatGPT-Projekt → „Quiz: Fragen ${from}–${to}“`,
-  steps:[S.openProject, {t:"Schick diese Nachricht:", copy:`Quiz: Fragen ${from}–${to}`}, S.answer, ...(extraSteps||[]), {t:"Markiere jede Frage: ✓ konnte ich · ✗ noch nicht.", mark:range(from,to)}, infoStep(from,to), S.infoCheck]});
-const infoStep=(from,to)=>({t:`⭐ Optional: Lass dir eine Infografik machen – am besten für eine Frage, die du mit ✗ markiert hast (Fragen ${from}–${to}). Ersetze das X durch die Nummer:`, copy:"Infografik: Frage X", hint:"Besonders gut für Abläufe, Stufen und Vergleiche (z. B. Krisenspirale, Präventionsarten, Erziehungsstile, Integration/Inklusion, pränatale Diagnostik)."});
+const NQ=24, STARS=[1,3,4,6,12,14,15,16,17,18,24];
+const qLabel=l=>{const o=[];for(let i=0;i<l.length;){let j=i;while(j+1<l.length&&l[j+1]===l[j]+1)j++;o.push(j-i>1?`${l[i]}–${l[j]}`:l.slice(i,j+1).join(", "));i=j+1}return o.join(", ")};
+const quizTask = (id, list, extraSteps, extraTitle) => ({id, title:`${list.every(q=>STARS.includes(q))?"★ ":""}Behindertenpädagogik · Fragen ${qLabel(list)}${extraTitle||""}`,
+  min: Math.max(20,list.length*9), xp: 15*list.length, kind:"quiz", qs:list, effort:"focus", who:"aicheck",
+  ai:`ChatGPT-Projekt → „Quiz: Fragen ${qLabel(list)}“`,
+  steps:[S.openProject, {t:"Schick diese Nachricht:", copy:`Quiz: Fragen ${qLabel(list)}`}, S.answer, ...(extraSteps||[]), {t:"Markiere jede Frage: ✓ konnte ich · ✗ noch nicht.", mark:list}, infoStep(qLabel(list)), S.infoCheck]});
+const infoStep=(lbl)=>({t:`⭐ Optional: Lass dir eine Infografik machen – am besten für eine Frage, die du mit ✗ markiert hast (Fragen ${lbl}). Ersetze das X durch die Nummer:`, copy:"Infografik: Frage X", hint:"Besonders gut für Abläufe, Stufen und Vergleiche (z. B. Krisenspirale, Präventionsarten, Erziehungsstile, Integration/Inklusion, pränatale Diagnostik)."});
 S.infoCheck={t:"⭐ Infografik prüfen (2 Min.), bevor du damit lernst: Vergleiche die Begriffsliste von ChatGPT mit der Musterantwort in deiner Zusammenfassung.", hint:"Falsch geschriebener Begriff, etwas, das nicht in der Musterantwort steht, oder ein fehlender Punkt? Dann schreib: „Korrigiere: …“ – oder lass die Grafik weg. Eine falsche Grafik bleibt im Kopf hängen! Gute Grafiken: Screenshot machen und in ein Album „Behindertenpädagogik“ legen."};
 function range(a,b){const r=[];for(let i=a;i<=b;i++)r.push(i);return r}
 const sketchStep = (n)=>({t:`Zeichne Frage ${n} aus dem Gedächtnis auf Papier, fotografiere es und schick das Foto im selben Chat mit:`, copy:`Hier ist meine Skizze zu Frage ${n}. Vergleiche sie mit der Musterantwort: Was fehlt, was ist falsch beschriftet?`});
@@ -265,18 +269,24 @@ const DAYS = [
       {t:"Öffne ⋯ → Projekteinstellungen → Anweisungen und füge das ein:", copy:PROJECT_INSTRUCTIONS, hint:"Ab jetzt kennt ChatGPT die Regeln in jedem Chat dieses Projekts – es geht kein Kontext mehr verloren."},
       {t:"Test: Starte einen Chat im Projekt und schick:", copy:"Quiz: Fragen 1–1", hint:"Wenn ChatGPT dir Frage 1 stellt, ohne die Antwort zu zeigen, funktioniert es. Du kannst den Test dann abbrechen."}
     ]}], fabian:["Block 2 (~1 h): neue Zusammenfassungen Chirurgie, Innere/Geriatrie, Orthopädie, Arbeitsmedizin, Medizinsoziologie, Berufskunde, MoFu 2, Gerontologie; Psychsozial eine Antwort pro Frage"]},
- {d:"2026-12-22", where:"Santiago", tasks:[quizTask("q1",1,3)]},
- {d:"2026-12-23", where:"Santiago", tasks:[quizTask("q2",4,8)]},
- {d:"2026-12-24", where:"Santiago · Heiligabend 🎄", tasks:[quizTask("q3",9,11)]},
+ {d:"2026-12-22", where:"Santiago", tasks:[quizTask("q1",[1,2,3])]},
+ {d:"2026-12-23", where:"Santiago", tasks:[
+   {id:"newpdf", title:"Neue Zusammenfassung ins ChatGPT-Projekt laden", min:10, xp:30, kind:"setup", effort:"execute", who:"aisetup", ai:"Einmalig – damit ChatGPT die neuen Inhalte kennt",
+    steps:[{t:"Fabian schickt dir die neue PDF Behindertenpädagogik (Stand 22.12.). Speichere sie auf dem iPad.", hint:"Neu: eine Seite mit den 9 Themen aus der Klausur vom 17.12., Frage 24 und ein komplett neues Kapitel 8 (Einrichtungen)."},
+     {t:`ChatGPT → Projekt „${PROJECT_NAME}“: alte PDF löschen, neue PDF hochladen.`},
+     {t:"⋯ → Projekteinstellungen → Anweisungen: alles löschen und das hier einfügen:", copy:PROJECT_INSTRUCTIONS}]},
+   quizTask("q2",[4,6,12,24])]},
+ {d:"2026-12-24", where:"Santiago · Heiligabend 🎄", tasks:[{...quizTask("q3",[14,18],[sketchStep(14),sketchStep(18)]," + Skizzen"), min:25, effort:"think"}]},
  {d:"2026-12-25", where:"Fahrt in den Süden", free:true, freeText:"Reisetag. Genieß die Fahrt in den Süden! 🚗"},
- {d:"2026-12-26", where:"Süden", tasks:[{...quizTask("q4",12,14,[sketchStep(14)]," + Skizze 14"), effort:"think"}]},
- {d:"2026-12-27", where:"Süden", free:true, freeText:"Freier Tag. Raus in die Natur! 🌲"},
- {d:"2026-12-28", where:"Süden", tasks:[{...quizTask("q5",15,18,[sketchStep(18)]," + Skizze 18"), effort:"think"}]},
- {d:"2026-12-29", where:"Süden", tasks:[quizTask("q6",19,21)]},
+ {d:"2026-12-26", where:"Süden", tasks:[{...quizTask("q4",[15,16,17],[sketchStep(15)]," + Skizze Krisenspirale"), effort:"think"}]},
+ {d:"2026-12-27", where:"Süden", free:true, freeText:"Alle ★-Themen geschafft! Freier Tag. Raus in die Natur! 🌲"},
+ {d:"2026-12-28", where:"Süden", tasks:[
+   {id:"einr", title:"Einrichtungen · Kapitel 8 (neu)", min:45, xp:60, kind:"quiz", effort:"focus", who:"aicheck", ai:"ChatGPT-Projekt → „Quiz: Einrichtungen“",
+    steps:[{t:"Lies Kapitel 8 in der neuen Zusammenfassung. Fang mit den zwei Schaubildern an (Einrichtungen im Lebenslauf, Weg durch die Werkstatt).", hint:"Die Lehrerin sagt: Bei den Einrichtungen sind auch eure Gruppenpräsentationen wichtig. Dein Thema war Frühförderung – das kennst du schon."},S.openProject,{t:"Schick:", copy:"Quiz: Einrichtungen"},S.answer]}]},
+ {d:"2026-12-29", where:"Süden", tasks:[quizTask("q5",[5,7,8,13])]},
  {d:"2026-12-30", where:"Süden", free:true, freeText:"Freier Tag. Letzter Tag im Süden – genieß ihn. 🏞️"},
  {d:"2026-12-31", where:"Rückfahrt · Silvester 🎆", free:true, freeText:"¡Feliz Año Nuevo! Heute ist nichts zu tun."},
- {d:"2027-01-01", where:"Santiago", tasks:[
-   {...quizTask("q7",22,23,[{t:"Schreib deine Antwort zu Fall Emil komplett aus und schick dann:", copy:"Bewerte meine Fallbearbeitung zu Fall Emil wie eine Prüferin mit 0–10 Punkten und Begründung, nur anhand der Musterantwort."}]," (Fall Emil)"), min:45, effort:"think"}]},
+ {d:"2027-01-01", where:"Santiago", tasks:[{...quizTask("q6",[9,10,11,19,20,21,22]), min:50}]},
  {d:"2027-01-02", where:"Fahrt an den Strand", free:true, freeText:"Bald ist Strandzeit. 🏖️"},
  {d:"2027-01-03", where:"Strand", tasks:[
    {id:"r2", title:"Runde 2 · deine ✗-Fragen", min:45, xp:60, kind:"quiz", effort:"focus", who:"aicheck", ai:"ChatGPT-Projekt → Quiz nur mit deinen ✗-Fragen",
@@ -286,17 +296,17 @@ const DAYS = [
    {id:"sketches", title:"Alle Skizzen-Fragen aus dem Gedächtnis (14, 15–17, 18)", min:45, xp:60, kind:"quiz", effort:"think", who:"aicheck", qs:[14,15,16,17,18], ai:"Foto deiner Skizzen → ChatGPT-Projekt",
     steps:[{t:"Zeichne auf Papier, aus dem Gedächtnis: Hurrelmann-Modell (14), Krisenspirale mit allen 8 Phasen und 3 Stadien (15–17), Integration vs. Inklusion (18)."},S.openProject,{t:"Schick Fotos aller Skizzen mit:", copy:"Hier sind meine Skizzen aus dem Gedächtnis zu den Fragen 14–18. Vergleiche jede mit der Musterantwort: Was fehlt, was ist falsch?"},{t:"Markiere jede Frage:", mark:[14,15,16,17,18]}]}]},
  {d:"2027-01-06", where:"Strand", tasks:[
-   {id:"mock1", title:"Probeklausur 1 · 6 zufällige Fragen", min:45, xp:80, kind:"mock", effort:"think", who:"aicheck", ai:"ChatGPT-Projekt → „Probeklausur: 6 Fragen“",
-    steps:[S.openProject,{t:"Schick:", copy:"Probeklausur: 6 Fragen"},{t:"Antworte wie in der echten Klausur – nicht nachschauen!"},{t:"Trag deine Punkte ein (von 12):", score:12, scoreKey:"mock1"},{t:"Markiere die Fragen, die ChatGPT gestellt hat:", mark:range(1,23), optional:true}]}]},
+   {id:"mock1", title:"Probeklausur 1 · 6 Fragen", min:45, xp:80, kind:"mock", effort:"think", who:"aicheck", ai:"ChatGPT-Projekt → „Probeklausur: 6 Fragen“",
+    steps:[S.openProject,{t:"Schick:", copy:"Probeklausur: 6 Fragen"},{t:"Antworte wie in der echten Klausur – nicht nachschauen!"},{t:"Trag deine Punkte ein (von 12):", score:12, scoreKey:"mock1"},{t:"Markiere die Fragen, die ChatGPT gestellt hat:", mark:range(1,NQ), optional:true}]}]},
  {d:"2027-01-07", where:"Rückfahrt nach Santiago", free:true, freeText:"Reisetag. Ausruhen. 🚌"},
  {d:"2027-01-08", where:"Santiago", tasks:[
-   {id:"mock2", title:"Probeklausur 2 · 6 andere Fragen + Fall Emil", min:45, xp:80, kind:"mock", effort:"think", who:"aicheck", ai:"ChatGPT-Projekt → „Probeklausur“",
-    steps:[S.openProject,{t:"Schick:", copy:"Probeklausur: 6 Fragen. Nimm andere Fragen als beim letzten Mal und auf jeden Fall Fall Emil (Frage 23)."},{t:"Antworte wie in der echten Klausur – nicht nachschauen!"},{t:"Trag deine Punkte ein (von 12):", score:12, scoreKey:"mock2"},{t:"Markiere die Fragen, die ChatGPT gestellt hat:", mark:range(1,23), optional:true}]},
-   {id:"weakreview", title:"Alles, was noch ✗ ist, durchgehen", min:15, xp:20, kind:"quiz", effort:"focus", who:"self", ai:"Nur lesen – oder im Projekt abfragen lassen", steps:[{t:"Öffne den Reiter 🎯 23 Fragen und lies für jede rote Frage die Musterantwort in deiner Zusammenfassung.", hint:"Optional: Schick im Projekt „Quiz: Fragen …“ mit deinen roten Nummern."}]}]},
+   {id:"mock2", title:"Probeklausur 2 · 10 Fragen wie in der echten Klausur", min:45, xp:80, kind:"mock", effort:"think", who:"aicheck", ai:"ChatGPT-Projekt → „Probeklausur“",
+    steps:[S.openProject,{t:"Schick:", copy:"Probeklausur: 10 Fragen. Nimm auch Fragen, die beim letzten Mal nicht dran waren, und eine zu den Einrichtungen (Kapitel 8)."},{t:"Antworte wie in der echten Klausur – nicht nachschauen!"},{t:"Trag deine Punkte ein (von 20):", score:20, scoreKey:"mock2"},{t:"Markiere die Fragen, die ChatGPT gestellt hat:", mark:range(1,NQ), optional:true}]},
+   {id:"weakreview", title:"Alles, was noch ✗ ist, durchgehen", min:15, xp:20, kind:"quiz", effort:"focus", who:"self", ai:"Nur lesen – oder im Projekt abfragen lassen", steps:[{t:"Öffne den Reiter 🎯 24 Fragen und lies für jede rote Frage die Musterantwort in deiner Zusammenfassung.", hint:"Optional: Schick im Projekt „Quiz: Fragen …“ mit deinen roten Nummern."}]}]},
  {d:"2027-01-09", where:"Flug nach Deutschland ✈️", free:true, freeText:"Flugtag. Optional: deine roten Fragen noch mal durchlesen. ¡Buen viaje!"},
  {d:"2027-01-11", where:"Deutschland · ab 11. Januar", germany:true, tasks:[
-   {id:"fullmock", title:"Große Probeklausur · alle 23 Fragen (vor dem 18.)", min:90, xp:150, kind:"mock", effort:"think", who:"aicheck", ai:"ChatGPT-Projekt → „Probeklausur: 23 Fragen“",
-    steps:[S.openProject,{t:"Schick:", copy:"Probeklausur: 23 Fragen"},{t:"Beantworte alles wie in der Klausur."},{t:"Trag deine Punkte ein (von 46):", score:46, scoreKey:"full"},{t:"Markiere jede Frage:", mark:range(1,23)}]},
+   {id:"fullmock", title:"Große Probeklausur · alle Fragen (vor dem 18.)", min:90, xp:150, kind:"mock", effort:"think", who:"aicheck", ai:"ChatGPT-Projekt → „Probeklausur: 23 Fragen“",
+    steps:[S.openProject,{t:"Schick:", copy:"Probeklausur: 23 Fragen"},{t:"Beantworte alles wie in der Klausur."},{t:"Trag deine Punkte ein (von 46, Fall Emil zählt nicht):", score:46, scoreKey:"full"},{t:"Markiere jede Frage:", mark:range(1,NQ)}]},
    {id:"neurobv", title:"Deine Neuro-BV-Änderungen hochladen", min:30, xp:20, kind:"upload", effort:"focus", who:"self", ai:"Keine KI nötig", steps:[{t:"Prüf deine eigenen Änderungen in der Neuro-BV-Zusammenfassung."},{t:"Lad die bearbeitete Version in Drive hoch und schick Fabian den Link."}]},
    {id:"checks", title:"Zusammenfassungen mit deinen Unterlagen abgleichen", min:0, xp:100, kind:"check", effort:"think", who:"self", ai:"Selbst prüfen – KI höchstens als Hilfe",
     steps:[{t:"Reihenfolge: Staats- und Gesetzeskunde → MoFu 1 → Grundlagen → Physiologie → Neurologie → AKL → Anatomie → Funktionelle Anatomie → die neuen."},{t:"Vergleiche selbst mit deinen Originalunterlagen und markiere Fehler für Fabian. Lass ChatGPT nicht entscheiden, was richtig ist – es kennt deinen Unterricht nicht."},{t:"Optionale Hilfe für einen Abschnitt:", copy:"Hier ist ein Abschnitt meiner Zusammenfassung und der passende Abschnitt aus dem Skript. Liste nur Stellen, wo sie sich widersprechen oder wo etwas fehlt."}]}]},
@@ -307,14 +317,15 @@ const BADGES = [
  {id:"first", e:"🌱", n:"Erster Schritt", s:"Erste Aufgabe erledigt", test:st=>Object.keys(st.done).length>=1},
  {id:"uploads", e:"📤", n:"Ordnungs-Queen", s:"Dateien geladen, sortiert und geprüft", test:st=>["teamsdl","kontrolle","team44","scanpsy"].every(id=>st.done[id])},
  {id:"setup", e:"🤖", n:"KI-Partnerin", s:"ChatGPT-Projekt eingerichtet", test:st=>!!st.done.setup},
- {id:"round1", e:"🔁", n:"Runde 1", s:"Alle 23 Fragen probiert", test:st=>range(1,23).every(q=>st.q[q])},
+ {id:"round1", e:"🔁", n:"Runde 1", s:"Alle Fragen probiert (ohne Fall Emil)", test:st=>range(1,NQ).every(q=>q===23||st.q[q])},
+ {id:"stars", e:"🌟", n:"Sternenklar", s:"Alle ★-Themen ✓", test:st=>STARS.every(q=>st.q[q]==="ok")},
  {id:"half", e:"⭐", n:"Halbzeit", s:"12 Fragen ✓", test:st=>countOk(st)>=12},
  {id:"krise", e:"🌀", n:"Krisenspirale", s:"Fragen 15–17 ✓", test:st=>[15,16,17].every(q=>st.q[q]==="ok")},
  {id:"artist", e:"🎨", n:"Skizzen-Künstlerin", s:"Alle Skizzen-Fragen gemacht", test:st=>!!st.done.sketches},
  {id:"mock1", e:"📝", n:"Probeklausur 1", s:"Erste Probeklausur", test:st=>!!st.done.mock1},
  {id:"mock2", e:"🎓", n:"Probeklausur 2", s:"Zweite Probeklausur", test:st=>!!st.done.mock2},
  {id:"streak5", e:"🔥", n:"Läuft!", s:"5 Tage in Serie", test:st=>calcStreak(st)>=5},
- {id:"all23", e:"🏆", n:"Bereit!", s:"Alle 23 Fragen ✓", test:st=>countOk(st)>=23},
+ {id:"all23", e:"🏆", n:"Bereit!", s:"Alle Fragen ✓ (Fall Emil ist Bonus)", test:st=>range(1,NQ).every(q=>q===23||st.q[q]==="ok")},
  {id:"plan", e:"🗓️", n:"Plan geschafft", s:"Alle Ferientage erledigt", test:st=>DAYS.filter(d=>!d.germany&&!d.free).every(d=>dayDone(d,st))},
 ];
 const LEVELS = [[0,"Praktikantin"],[100,"Azubi"],[250,"Fleißige Biene"],[450,"Fachfrau"],[700,"Examens-Profi"],[1000,"Ergo-Legende"]];
@@ -325,14 +336,14 @@ let st = load();
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.done)return {q:{},scores:{},badges:{},level:0,...s}}catch(e){} return {done:{},q:{},scores:{},badges:{},level:0}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 function allIds(f){return DAYS.flatMap(d=>(d.tasks||[]).filter(f).map(t=>t.id))}
-function countOk(s){return range(1,23).filter(q=>s.q[q]==="ok").length}
+function countOk(s){return range(1,NQ).filter(q=>s.q[q]==="ok").length}
 function xpTotal(s){let x=0;DAYS.forEach(d=>(d.tasks||[]).forEach(t=>{if(s.done[t.id])x+=t.xp}));x+=countOk(s)*5;return x}
 function dayDone(d,s){return d.free||(d.tasks||[]).every(t=>s.done[t.id])}
 function levelOf(x){let i=0;LEVELS.forEach((l,k)=>{if(x>=l[0])i=k});return i}
 function todayStr(){const n=new Date();return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0")}
 function todayIndex(){const t=todayStr();let idx=DAYS.findIndex(d=>d.d===t);if(idx>=0)return idx;if(t<DAYS[0].d)return 0;return DAYS.length-1}
 function calcStreak(s){const ti=todayIndex();let n=0;for(let i=ti;i>=0;i--){const d=DAYS[i];if(d.germany)continue;if(dayDone(d,s)){if(!d.free)n++}else{if(i===ti)continue;break}}return n}
-function weakList(){return range(1,23).filter(q=>st.q[q]==="bad")}
+function weakList(){return range(1,NQ).filter(q=>st.q[q]==="bad")}
 function fmtDate(iso){const d=new Date(iso+"T12:00:00");return d.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})}
 function shortDate(iso){const d=new Date(iso+"T12:00:00");return d.toLocaleDateString("de-DE",{weekday:"short",day:"numeric",month:"short"})}
 function modePills(t){const e=EFFORT[t.effort],w=WHO[t.who];return `<span class="pill mode-${t.effort}">${e.e} ${e.n}</span><span class="pill who">${w.e} ${w.n}</span>`}
@@ -346,7 +357,7 @@ function renderStats(){
   $("#xpnext").textContent=next?`noch ${next[0]-x} bis ${next[1]}`:"höchstes Level 👑";
   $("#lvlbar").style.width=next?((x-LEVELS[li][0])/(next[0]-LEVELS[li][0])*100)+"%":"100%";
   $("#streak").innerHTML=calcStreak(st)+" <small>Tage</small>";
-  $("#bpcount").innerHTML=countOk(st)+"<small>/23 ✓</small>";
+  $("#bpcount").innerHTML=countOk(st)+"<small>/24 ✓</small>";
   const days=Math.ceil((EXAM_DATE-new Date())/864e5);
   $("#countdown").textContent=days>0?`Klausur frühestens in ${days} Tagen`:"Klausurwoche!";
   const d=DAYS[todayIndex()];
@@ -384,8 +395,8 @@ function dayHTML(i){
   return h;
 }
 function questionsHTML(){
-  let h=`<div class="card"><h3>Behindertenpädagogik · Fragenkatalog</h3><p class="muted small">Tippe auf eine Nummer: nicht probiert → ✓ → ✗. Jedes ✓ = +5 XP. Deine ✗-Fragen kommen automatisch in Runde 2.</p><div class="qgrid">`;
-  range(1,23).forEach(q=>{const s=st.q[q];h+=`<button class="q ${s==="ok"?"ok":s==="bad"?"bad":""}" onclick="cycleQ(${q})">${q}<small>${s==="ok"?"✓":s==="bad"?"✗":""}</small></button>`});
+  let h=`<div class="card"><h3>Behindertenpädagogik · Fragenkatalog</h3><p class="muted small">Tippe auf eine Nummer: nicht probiert → ✓ → ✗. <b>★ = war am 17.12. in der Klausur dran</b> – zuerst lernen. Frage 23 (Fall Emil) ist nur Bonus, die Lehrerin stellt keine Fallbeispiele. Jedes ✓ = +5 XP. Deine ✗-Fragen kommen automatisch in Runde 2.</p><div class="qgrid">`;
+  range(1,NQ).forEach(q=>{const s=st.q[q];h+=`<button class="q ${s==="ok"?"ok":s==="bad"?"bad":""}" onclick="cycleQ(${q})">${STARS.includes(q)?"★":""}${q}<small>${s==="ok"?"✓":s==="bad"?"✗":""}</small></button>`});
   h+=`</div><div class="legend"><span>nicht probiert</span><span class="l-ok">konnte ich</span><span class="l-bad">noch nicht</span></div></div>`;
   const w=weakList();
   h+=`<div class="card"><h3>Deine ✗-Fragen</h3>${w.length?`<p>${w.join(", ")}</p><button class="btn" onclick="copyText('Quiz: Fragen ${w.join(", ")}. Das sind meine schwachen Fragen, sei strenger.')">📋 Quiz-Nachricht dafür kopieren</button>`:'<p class="muted">Gerade keine. 💪</p>'}</div>`;
@@ -473,7 +484,7 @@ const TUT=[
  {e:"🏷️",t:"Die Zeichen bei jeder Aufgabe",b:`<b>Wie viel Kopf?</b><br>⚡ Einfach machen · 🎯 Konzentration · 🧠 Selbst nachdenken<br><br><b>Wer macht es?</b><br>🙋‍♀️ Selbst machen · 🤖 KI darf es machen · 🤖 Du antwortest, KI prüft`},
  {e:"🤖",t:"Dein ChatGPT-Projekt",b:"Am <b>21. Dezember</b> richtest du einmal ein ChatGPT-Projekt ein, mit deiner Zusammenfassung und den Prüferinnen-Regeln. Danach reicht eine kurze Nachricht wie <i>„Quiz: Fragen 4–8“</i> – ChatGPT fragt dich ab und bewertet dich nur nach deiner Zusammenfassung."},
  {e:"⭐",t:"Infografiken",b:"Du lernst visuell – deshalb gibt es bei jedem Quiz einen optionalen Schritt <i>„Infografik: Frage X“</i>. Wichtig: <b>immer kurz prüfen</b>, bevor du damit lernst – Rechtschreibung, nichts Erfundenes, nichts Fehlendes."},
- {e:"🎯",t:"Die 23 Fragen",b:"Nach jedem Quiz markierst du: <b>✓</b> konnte ich · <b>✗</b> noch nicht. Im Reiter „23 Fragen“ siehst du alles auf einen Blick. Deine ✗-Fragen kommen automatisch in Runde 2."},
+ {e:"🎯",t:"Die 24 Fragen",b:"Nach jedem Quiz markierst du: <b>✓</b> konnte ich · <b>✗</b> noch nicht. Im Reiter „24 Fragen“ siehst du alles auf einen Blick. Deine ✗-Fragen kommen automatisch in Runde 2."},
  {e:"🏆",t:"Punkte, Level & Abzeichen",b:"Jede Aufgabe bringt XP, jedes ✓ +5 XP. Du steigst auf von <b>Praktikantin</b> bis <b>Ergo-Legende</b>, sammelst Abzeichen und baust eine Serie 🔥 auf. Freie Tage unterbrechen die Serie nicht."},
  {e:"📲",t:"Zum Home-Bildschirm",b:"In Safari: <b>Teilen → Zum Home-Bildschirm</b>. Öffne die App immer über dieses Symbol – dort ist dein Fortschritt gespeichert. Sie funktioniert dann auch offline im Süden und am Strand. 🏖️"},
  {e:"🚀",t:"¡Vamos!",b:"Das war's. Das Tutorial findest du jederzeit wieder unter <b>💡 So geht's</b>. Viel Erfolg – du schaffst das! 💙"},
